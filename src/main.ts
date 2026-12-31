@@ -1,0 +1,16 @@
+import { mount } from 'svelte';
+import './style.css';
+import './dashboard.css';
+import './pocket.css';
+import './design-refinement.css';
+import './activity.css';
+import './pages.css';
+import './charts.css';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/bricolage-grotesque';
+import {applyTheme,readTheme} from './theme.ts';
+applyTheme(readTheme());
+import App from './App.svelte';
+mount(App,{target:document.getElementById('app')!});
+import './phase.css';
+import './controls.css';

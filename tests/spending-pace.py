@@ -1,0 +1,126 @@
+"""Read-only Spending pace acceptance on Moneybook's local synthetic preview."""
+from playwright.sync_api import sync_playwright,expect
+from pathlib import Path
+import sys
+out=Path("artifacts/pace")
+out.mkdir(parents=True,exist_ok=True)
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
+ errors=[]
+ for w in map(int,sys.argv[1:] or [390,360,412,320,768,1024,1440]):
+  touch=w<1100
+  page=browser.new_page(viewport={'width':w,'height':760 if w<=420 else 900},has_touch=touch,is_mobile=w<620,reduced_motion='reduce' if w!=390 else 'no-preference')
+  page.on('pageerror',lambda e:errors.append(str(e)))
+  page.set_default_timeout(8000)
+  origin='http://127.0.0.1:3000/'
+  assert page.request.get(origin+'api/health').json()['demo']
+  page.goto(origin+'#Dashboard')
+  panel=page.locator('.pace-panel')
+  plot=panel.get_by_role('slider')
+  plot.wait_for()
+  page.evaluate("document.fonts.ready")
+  page.wait_for_timeout(270)
+  def align(el):
+   el.evaluate('el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-78,behavior:"instant"})')
+  align(panel)
+  def snap(label):
+   page.wait_for_timeout(120)
+   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(w,label)
+   page.screenshot(path=out/f'{w}-{label}.png',animations='disabled')
+  def probe(day):
+   box=plot.bounding_box()
+   left=0;right=box['width']
+   assert plot.locator('svg text').all_text_contents() and all(t.isdigit() and 1<=int(t)<=31 for t in plot.locator('svg text').all_text_contents())
+   if w<=620:assert abs(box['x'])<1 and abs(right-w)<1,(w,box)
+   assert 'drop-shadow' in plot.locator('.trend').evaluate('el=>getComputedStyle(el).filter')
+   a=int(plot.get_attribute('aria-valuemin'))
+   b=31 if panel.locator('.plan').count() and a==1 else 30
+   x=box['x']+max(1,min(right-1,(day-a)/(b-a)*right))
+   y=box['y']+box['height']*.55
+   if touch:page.touchscreen.tap(x,y)
+   else:page.mouse.move(x,y)
+   expect(plot).to_have_attribute('aria-valuenow',str(day))
+   tip=plot.locator('.pace-tip')
+   expect(tip).to_be_visible()
+   assert plot.locator('svg circle').evaluate_all("nodes=>nodes.length>0&&nodes.every(c=>c.cx.baseVal.value>=c.r.baseVal.value&&c.cx.baseVal.value+c.r.baseVal.value<=c.ownerSVGElement.viewBox.baseVal.width)")
+   rect=tip.bounding_box()
+   assert rect['x']>=box['x']-1 and rect['x']+rect['width']<=box['x']+box['width']+1
+  def click(label):
+   el=panel.get_by_role('button',name=label,exact=True)
+   if touch:el.tap()
+   else:el.click()
+  expect(panel.locator('.primary-total')).to_contain_text('Rp 885.800')
+  expect(panel.locator('.delta')).to_contain_text('Rp 167.000')
+  snap('default')
+  probe(17)
+  expect(plot.locator('.pace-tip')).to_contain_text('Rp 514.800')
+  expect(panel.locator('.delta')).to_contain_text('Rp 42.400')
+  snap('point')
+  probe(1)
+  expect(plot.locator('.pace-tip')).to_contain_text('Rp 61.000')
+  probe(30)
+  expect(plot.locator('.pace-tip')).to_contain_text('Rp 885.800')
+  click('Allowance')
+  expect(plot.locator('.plan')).to_be_visible()
+  probe(17)
+  expect(plot.locator('.pace-tip')).to_contain_text('Rp 1.425.806,45')
+  snap('compare')
+  click('Allowance')
+  for n in [14,7]:
+   click(str(n)+'D')
+   expect(plot).to_have_attribute('aria-valuemin',str(31-n))
+   probe(27)
+   snap(str(n)+'d')
+  plot.focus()
+  plot.press('Home')
+  expect(plot).to_have_attribute('aria-valuenow','24')
+  plot.press('ArrowRight')
+  expect(plot.locator('.pace-tip')).to_contain_text('Dec 25')
+  plot.press('End')
+  expect(plot).to_have_attribute('aria-valuenow','30')
+  plot.press('Escape')
+  expect(plot.locator('.pace-tip')).to_have_count(0)
+  click('Month')
+  expect(plot).to_have_attribute('aria-valuemin','1')
+  page.goto(origin+'#Monthly%20Budget')
+  budget=page.locator('.budget-chart')
+  budget.locator('.plan').wait_for()
+  align(budget)
+  snap('budget')
+  page.close()
+  print(w,'values, tooltip placement, ranges, allowance, keyboard, budget passed',flush=True)
+  assert not errors,errors
+ # Boundary cases change only the synthetic response intercepted in this tab.
+ page=browser.new_page(viewport={'width':320,'height':720},is_mobile=True,has_touch=True,reduced_motion='reduce')
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.set_default_timeout(9000)
+ source=page.request.get(origin+'api/overview').json()
+ assert source["demo"]
+ def case(today,tracking,entries):
+  report=dict(source,today=today,tracking=tracking,dailySpent=[dict(day='2026-12-'+str(day).zfill(2),amount=value) for day,value in entries])
+  page.unroute('**/api/overview?*')
+  page.route('**/api/overview?*',lambda route:route.fulfill(status=200,json=report))
+  page.goto(origin+'#Dashboard') if page.url=='about:blank' else page.reload()
+  page.locator('.pace-panel').wait_for()
+  assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+  return page.locator('.pace-panel [role=slider]')
+ slider=case('2026-12-01','2026-12-01',[(1,'9999999999999.98')])
+ expect(slider).to_have_attribute('aria-valuemin','1')
+ expect(slider).to_have_attribute('aria-valuemax','1')
+ slider.press('Home')
+ expect(slider.locator('.pace-tip')).to_contain_text('Rp 9.999.999.999.999,98')
+ assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+ slider=case('2026-12-04','2026-12-03',[(3,'5000.81'),(4,'-7001.99')])
+ expect(slider).to_have_attribute('aria-valuemin','3')
+ slider.press('End')
+ expect(slider.locator('.pace-tip')).to_contain_text('Rp -2.001,18')
+ expect(page.locator('.pace-panel .delta')).to_contain_text('−Rp 7.001,99')
+ slider=case('2026-12-02','2026-12-01',[])
+ expect(page.locator('.pace-panel .primary-total strong')).to_have_text('Rp 0')
+ expect(slider.locator('.trend')).to_have_count(1)
+ slider=case('2026-12-02',None,[])
+ expect(slider).to_have_count(0)
+ expect(page.locator('.pace-panel .panel-empty')).to_be_visible()
+ page.close()
+ assert not errors,errors
+ print("single day, large cents, mid-month start, refund, zero, unknown tracking passed")

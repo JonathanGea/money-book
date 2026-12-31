@@ -1,0 +1,1189 @@
+{
+  "schemaVersion": 1,
+  "language": "en labels, technical provenance",
+  "status": "Source audited through migration 028",
+  "guide": "MONEYBOOK-FEATURE-DATA-GUIDE.md",
+  "verification": "MONEYBOOK-GUIDE-VERIFICATION.json",
+  "routes": [
+    {
+      "name": "Overview",
+      "entry": "/#Overview",
+      "metrics": [
+        "MB-01",
+        "MB-02",
+        "MB-03",
+        "MB-04",
+        "MB-05",
+        "MB-06"
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "entry": "/#Dashboard",
+      "metrics": [
+        "MB-05",
+        "MB-06",
+        "MB-17",
+        "MB-18",
+        "MB-19",
+        "MB-20",
+        "MB-21",
+        "MB-22"
+      ]
+    },
+    {
+      "name": "Transactions",
+      "entry": "/#Transactions",
+      "metrics": [
+        "MB-07"
+      ]
+    },
+    {
+      "name": "Accounts",
+      "entry": "/#Accounts",
+      "metrics": [
+        "MB-05",
+        "MB-13",
+        "MB-14",
+        "MB-15",
+        "MB-16"
+      ]
+    },
+    {
+      "name": "Receivables",
+      "entry": "/#Receivables",
+      "metrics": [
+        "MB-37",
+        "MB-38"
+      ]
+    },
+    {
+      "name": "Monthly Budget",
+      "entry": "/#Monthly%20Budget",
+      "metrics": [
+        "MB-08",
+        "MB-09",
+        "MB-10",
+        "MB-20"
+      ]
+    },
+    {
+      "name": "Annual Budget",
+      "entry": "/#Annual%20Budget",
+      "metrics": [
+        "MB-11",
+        "MB-12"
+      ]
+    },
+    {
+      "name": "Events",
+      "entry": "/#Events",
+      "metrics": [
+        "MB-11"
+      ]
+    },
+    {
+      "name": "Wealth",
+      "entry": "/#Wealth",
+      "metrics": [
+        "MB-27",
+        "MB-28",
+        "MB-29",
+        "MB-30",
+        "MB-31",
+        "MB-32"
+      ]
+    },
+    {
+      "name": "Savings Goals",
+      "entry": "/#Savings%20Goals",
+      "metrics": [
+        "MB-03",
+        "MB-24",
+        "MB-25",
+        "MB-26",
+        "MB-33",
+        "MB-34",
+        "MB-35"
+      ]
+    },
+    {
+      "name": "Savings Circle",
+      "entry": "/#Savings%20Circle",
+      "metrics": [
+        "MB-04",
+        "MB-36"
+      ]
+    },
+    {
+      "name": "Forecast",
+      "entry": "/#Forecast",
+      "metrics": [
+        "MB-22",
+        "MB-23",
+        "MB-24",
+        "MB-25",
+        "MB-26"
+      ]
+    },
+    {
+      "name": "Settings",
+      "entry": "/#Settings",
+      "metrics": [
+        "MB-39",
+        "MB-40"
+      ]
+    },
+    {
+      "name": "Guide",
+      "entry": "/#Guide",
+      "metrics": [
+        "MB-41"
+      ]
+    },
+    {
+      "name": "More",
+      "entry": "/#More",
+      "metrics": [
+        "MB-41"
+      ]
+    },
+    {
+      "name": "Split receipt",
+      "entry": "/#Split%20receipt",
+      "metrics": [
+        "MB-38"
+      ]
+    },
+    {
+      "name": "Login",
+      "entry": "/login",
+      "metrics": [
+        "MB-42"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "MB-01",
+      "routes": [
+        "Overview"
+      ],
+      "labels": [
+        "Spendable Cash",
+        "Cash shortfall"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "/api/overview → wealth.cash; /api/wealth",
+      "definition": "025 wealth_report; 020 wealth_required_cash",
+      "formula": "max(0, liquid − earmarkedLiquid − requiredReserve); shortfall is inverse clamped to zero",
+      "cutoff": "Today; reserve through next salary or custom horizon",
+      "states": "Provisional for missing horizon, estimated obligation or unknown debt due",
+      "syntheticExample": "22m − 10m − 2m = 10m",
+      "changes": "Cash postings, protected reserves, outstanding dated bills",
+      "unchangedBy": "Credit limit, unsettled proceeds, claims"
+    },
+    {
+      "id": "MB-02",
+      "routes": [
+        "Overview"
+      ],
+      "labels": [
+        "Safe to Spend"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "wealth.cash.safeToSpend",
+      "definition": "025 wealth_report; 026 routine_calendar",
+      "formula": "min(spendable, summed positive nonfixed safe, max(0, spendable − floor))",
+      "cutoff": "Current month and horizon; optional category",
+      "states": "Unknown without horizon or budget pace",
+      "syntheticExample": "Spendable 10m, pace 1m, floor 2m → 1m",
+      "changes": "Budget pace, floor, cash movement",
+      "unchangedBy": "Future optional income"
+    },
+    {
+      "id": "MB-03",
+      "routes": [
+        "Overview",
+        "Savings Goals"
+      ],
+      "labels": [
+        "Protected Funds",
+        "Estimated net",
+        "Ready now",
+        "Sale or settlement",
+        "Locked",
+        "Uncertain"
+      ],
+      "ui": [
+        "App.svelte",
+        "Wealth.svelte"
+      ],
+      "api": "wealth.protectedFunds",
+      "definition": "025 wealth_report; 020 wealth_parts",
+      "formula": "Sum allocated gross/net and availability-class amounts; liquid ready must be available by asOf",
+      "cutoff": "As-of",
+      "states": "Partial when gross, net or availability date unknown",
+      "syntheticExample": "25m gross includes 10m ready and 15m locked",
+      "changes": "Allocation, price, exits/settlement",
+      "unchangedBy": "Changing location with identical allocation"
+    },
+    {
+      "id": "MB-04",
+      "routes": [
+        "Overview",
+        "Savings Circle"
+      ],
+      "labels": [
+        "Conservative Net Worth",
+        "Nominal net worth",
+        "Claims at risk",
+        "Recovery scenario"
+      ],
+      "ui": [
+        "App.svelte",
+        "Wealth.svelte"
+      ],
+      "api": "wealth.netWorth; wealth.claims",
+      "definition": "025 wealth_report",
+      "formula": "Conservative = liquid + surplus credit + valued portfolio + unsettled proceeds − liabilities; nominal adds atRisk; recovery adds explicit quote totals",
+      "cutoff": "As-of",
+      "states": "Provisional if unvalued assets or unknown Circle obligations",
+      "syntheticExample": "43m conservative + 10m claims = 53m nominal",
+      "changes": "Market, write-off, incurred obligations, collection, spend",
+      "unchangedBy": "Internal transfers and reallocation"
+    },
+    {
+      "id": "MB-05",
+      "routes": [
+        "Overview",
+        "Accounts",
+        "Dashboard"
+      ],
+      "labels": [
+        "Net cash",
+        "Card debt",
+        "Cash after card debt"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.accounts[].balance",
+      "definition": "017 account_balances; postings",
+      "formula": "Sum cash wallets and banks + signed credit balances; debt is negated credit balance",
+      "cutoff": "Database Jakarta today, independent of month selector",
+      "states": "Actual; amount display at max 2 decimals",
+      "syntheticExample": "22m cash, −2m card, 20m net",
+      "changes": "Actual expenditures and receipts, payment alters components",
+      "unchangedBy": "Payment of debt principal leaves net cash unchanged"
+    },
+    {
+      "id": "MB-06",
+      "routes": [
+        "Overview",
+        "Dashboard"
+      ],
+      "labels": [
+        "Pinned budgets",
+        "Recent activity",
+        "Recent transactions",
+        "Upcoming charges"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.budgets; /api/transactions; overview.forecast and generatedForecast",
+      "definition": "026 routine_calendar; 016 activity; 020 auto_forecast",
+      "formula": "Coffee/Meals name match; recent journal feed; earliest three qualifying scheduled debits at/after today, excluding optional, matched and routine-day",
+      "cutoff": "Budget selected month; dates per feed and forward schedule",
+      "states": "Actual feed, planned charges",
+      "syntheticExample": "2m fixed bill appears before its journal",
+      "changes": "Schedule date, settlement match, actual journal",
+      "unchangedBy": "Optional bonus"
+    },
+    {
+      "id": "MB-07",
+      "routes": [
+        "Transactions"
+      ],
+      "labels": [
+        "Date",
+        "Type",
+        "Account",
+        "Plan",
+        "Budget expense",
+        "Income",
+        "Recoverable",
+        "Exact IDR"
+      ],
+      "ui": [
+        "App.svelte",
+        "ActivityFilters.svelte"
+      ],
+      "api": "/api/transactions",
+      "definition": "server/app.ts GET transactions; 016 activity; 001 record_transaction and later revisions",
+      "formula": "Rows and context by journal ID, spending from expense debit or negative expense credit, split recoverable deducted, earnings from income counterleg",
+      "cutoff": "Inclusive from/to; account, category, plan, note substring; 50 visible per page",
+      "states": "Actual; opening excluded; exact display for extra precision",
+      "syntheticExample": "150k split, 50k actual consumption",
+      "changes": "Posted/revised journal",
+      "unchangedBy": "Date filter only changes visible rows"
+    },
+    {
+      "id": "MB-08",
+      "routes": [
+        "Monthly Budget"
+      ],
+      "labels": [
+        "Routine spending",
+        "Budget",
+        "Spent",
+        "Remaining",
+        "Overspent by"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.budgets",
+      "definition": "026 routine_calendar and source_routine_calendar",
+      "formula": "Sum budget and net eligible spend; remaining = budget − spent; fixed due from rule if present",
+      "cutoff": "Selected month, actuals through cutoff, plan null and Monthly scope",
+      "states": "Fixed Paid/Overdue/Upcoming, Daily Over pace/Paused; UI thresholds fallback 70/90 percent",
+      "syntheticExample": "300k − 75k = 225k",
+      "changes": "Budget version, spend, refund, plan/scope",
+      "unchangedBy": "Transfers and repayment"
+    },
+    {
+      "id": "MB-09",
+      "routes": [
+        "Monthly Budget"
+      ],
+      "labels": [
+        "Daily pace",
+        "Planned allowance",
+        "available"
+      ],
+      "ui": [
+        "App.svelte",
+        "SpendingPace.svelte"
+      ],
+      "api": "overview.budgets[].accrued/safe; budgetPace",
+      "definition": "026 routine_calendar; routine_pace",
+      "formula": "Manual round(budget × unpaused elapsed eligible days / calendar days from start/effective, 2); imported unit cost × unpaused days; daily safe clamps to zero",
+      "cutoff": "Months and cutoff; imported tracking; dated event pause",
+      "states": "Source can be Paused; fixed/flexible safe zero",
+      "syntheticExample": "300k / 30 × 10 − 75k = 25k",
+      "changes": "Effective date, pauses, daily spend",
+      "unchangedBy": "Unrelated categories"
+    },
+    {
+      "id": "MB-10",
+      "routes": [
+        "Monthly Budget"
+      ],
+      "labels": [
+        "Direct Meals",
+        "Food Delivery",
+        "Shared Meals budget"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.subcategoryShare; overview.budgets",
+      "definition": "026 monthly_budget_pool; seed_food_delivery; enforce_shared_meals_budget",
+      "formula": "Separate net category subtotals; count both under single Meals allowance",
+      "cutoff": "Monthly scope, no plan, cutoff",
+      "states": "Actual",
+      "syntheticExample": "40k + 60k − 10k = 90k",
+      "changes": "Delivery debit/refund, direct Meals",
+      "unchangedBy": "Adding FDLY does not create second budget"
+    },
+    {
+      "id": "MB-11",
+      "routes": [
+        "Annual Budget",
+        "Events"
+      ],
+      "labels": [
+        "Spending plans",
+        "Events & trips",
+        "Plan budgets",
+        "Event budgets",
+        "remaining",
+        "over budget"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.plans",
+      "definition": "server/app.ts overview query; plans; activity",
+      "formula": "Per plan sum(spending), subtract from budget; totals sum displayed plan kind",
+      "cutoff": "All years list; actual through date, linked by plan ID",
+      "states": "Dates pending for source_undated",
+      "syntheticExample": "2m − 700k = 1.3m",
+      "changes": "Linked actual, edit plan, refund",
+      "unchangedBy": "Creating planned amount does not spend cash"
+    },
+    {
+      "id": "MB-12",
+      "routes": [
+        "Annual Budget"
+      ],
+      "labels": [
+        "Annual caps",
+        "Events",
+        "spent of cap"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.annualCaps",
+      "definition": "005 annual_cap_progress; annual_caps",
+      "formula": "Spent on matching annual scope or annual-category linked plan; event budget separate by source payment/start year",
+      "cutoff": "Transaction year with database-clock cutoff",
+      "states": "Actual versus planned event budget",
+      "syntheticExample": "3m cap, 1m paid, 500k planned event",
+      "changes": "Annual journal or linked event journal",
+      "unchangedBy": "Projection independent of actuals"
+    },
+    {
+      "id": "MB-13",
+      "routes": [
+        "Accounts"
+      ],
+      "labels": [
+        "Ledger balances",
+        "Outstanding",
+        "Available",
+        "Due day"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.accounts",
+      "definition": "017 account_balances; accounts.credit_limit/due_day",
+      "formula": "Sum postings, flip card sign for outstanding; available = limit + signed balance",
+      "cutoff": "Database Jakarta today",
+      "states": "Actual outstanding; available is credit capacity",
+      "syntheticExample": "8m limit, 2m debt → 6m available",
+      "changes": "Card payment, swipe, credit limit edit",
+      "unchangedBy": "Credit limit does not add cash"
+    },
+    {
+      "id": "MB-14",
+      "routes": [
+        "Accounts"
+      ],
+      "labels": [
+        "Credit card statements",
+        "Due",
+        "Unbilled",
+        "Estimated due"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.cardStatements",
+      "definition": "008 card_statement_estimates",
+      "formula": "Latest statement_left, unbilled and due fields per account",
+      "cutoff": "Latest row on/before asOf",
+      "states": "Verified or Provisional by flag",
+      "syntheticExample": "Outstanding 2m, due 1.2m, unbilled .8m",
+      "changes": "Statement evidence and payments",
+      "unchangedBy": "Outstanding alone cannot determine statement balance"
+    },
+    {
+      "id": "MB-15",
+      "routes": [
+        "Accounts"
+      ],
+      "labels": [
+        "Balance Check",
+        "Book (IDR)",
+        "Comparable",
+        "Observed",
+        "Variance",
+        "At capture",
+        "Last reconciled"
+      ],
+      "ui": [
+        "Reconcile.svelte",
+        "App.svelte"
+      ],
+      "api": "/api/reconciliation/:account",
+      "definition": "022 reconciliation_report; reconciliation_observations; snapshots; wealth_holdings",
+      "formula": "Observed − comparable; capture uses original comparator; recent status from latest observation",
+      "cutoff": "WIB date/time; compares at/after 23:59:59; same-day verified card statement where applicable",
+      "states": "Pending, review, stale, unknown, superseded, reconciled; available has no comparable",
+      "syntheticExample": "11.95m observed − 12m book = −50k",
+      "changes": "Evidence and matching/revised dated journals",
+      "unchangedBy": "Observation alone never changes cash"
+    },
+    {
+      "id": "MB-16",
+      "routes": [
+        "Accounts"
+      ],
+      "labels": [
+        "Verified correction",
+        "Reverse goal cash transfer"
+      ],
+      "ui": [
+        "Reconcile.svelte"
+      ],
+      "api": "/api/reconciliation/corrections; /api/reconciliation/managed-reversals",
+      "definition": "022 reconciliation_correct; 028 reverse_goal_cash_transfer",
+      "formula": "Balanced correction/reversal, goal transfer adds two offset allocation events, audit original/result",
+      "cutoff": "Actual correction date; revision and reference checked",
+      "states": "Server blocks dependency, duplicate and unsupported event",
+      "syntheticExample": "Goal transfer 3m reverses into original location if eligible",
+      "changes": "Evidence-backed accepted command",
+      "unchangedBy": "Rejected, canceled and same-ref retries do not double post"
+    },
+    {
+      "id": "MB-17",
+      "routes": [
+        "Dashboard"
+      ],
+      "labels": [
+        "Income & spending",
+        "Income",
+        "Spending",
+        "Net flow",
+        "Savings rate"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.trend",
+      "definition": "server/app.ts monthly activity GROUP BY; 016 activity",
+      "formula": "Sum earnings and spending; net = difference; rate = difference / positive income",
+      "cutoff": "3/6/12 months, tracking and asOf",
+      "states": "— for no activity or unavailable rate; one decimal percent",
+      "syntheticExample": "9.7m − 7m = 2.7m",
+      "changes": "Income, debit/credit expense and refund",
+      "unchangedBy": "Transfer and principal repayment"
+    },
+    {
+      "id": "MB-18",
+      "routes": [
+        "Dashboard"
+      ],
+      "labels": [
+        "Asset allocation",
+        "Cash",
+        "Investments",
+        "Savings Circle",
+        "Receivables",
+        "Card liabilities"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.accounts; valuations; wealth.portfolio; receivables",
+      "definition": "017 account_balances; 025 wealth_report; App.valueFor",
+      "formula": "Cash, market value, legacy Circle mark or ledger balance, claim sum; stripe only positive",
+      "cutoff": "Current positions today",
+      "states": "Unvalued, stale/unverified warnings; legacy Circle differs from managed claim report",
+      "syntheticExample": "10m cash + 8m investments shown as positive ratio",
+      "changes": "Market mark and actual movements",
+      "unchangedBy": "Month/history range does not change positions"
+    },
+    {
+      "id": "MB-19",
+      "routes": [
+        "Dashboard"
+      ],
+      "labels": [
+        "Spending breakdown",
+        "vs. previous month",
+        "vs. same month last year"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.summary; categoryShare",
+      "definition": "server/app.ts overview windows and GROUP BY",
+      "formula": "Relative change against positive prior, clipped to same elapsed days; category share of total net, first eight",
+      "cutoff": "Selected month, cutoff, equal elapsed-day windows",
+      "states": "— when prior absent/nonpositive; chart shares clamped",
+      "syntheticExample": "60k versus 50k = +20 percent",
+      "changes": "Net actual spend and category context",
+      "unchangedBy": "Transfers"
+    },
+    {
+      "id": "MB-20",
+      "routes": [
+        "Dashboard",
+        "Monthly Budget"
+      ],
+      "labels": [
+        "Spending pace",
+        "Daily budget spent",
+        "Daily change",
+        "Remaining"
+      ],
+      "ui": [
+        "SpendingPace.svelte",
+        "App.svelte"
+      ],
+      "api": "overview.dailySpent; budgetPace",
+      "definition": "026 routine_pace; server/app.ts dailySpent; App.buildPace",
+      "formula": "Cumulative eligible daily costs, day delta or last active range, budget minus total",
+      "cutoff": "Tracking start through asOf; full month projected calendar line optionally",
+      "states": "Actual versus accrued allowance; future/empty states",
+      "syntheticExample": "25k + 30k − 5k → 50k",
+      "changes": "Eligible postings and pause rules",
+      "unchangedBy": "Non-daily pools"
+    },
+    {
+      "id": "MB-21",
+      "routes": [
+        "Dashboard"
+      ],
+      "labels": [
+        "Wealth change",
+        "Opening",
+        "Closing",
+        "Net change and bridge segments"
+      ],
+      "ui": [
+        "Bridge.svelte"
+      ],
+      "api": "/api/insights/wealth-change",
+      "definition": "023 wealth_change; 025 wealth_report",
+      "formula": "Opening = start − 1 day value; closing = end value; earned + capital + opening entries − consumption + portfolio income + realized + delta unrealized − write-offs + risk change; residual reconciles",
+      "cutoff": "Selected month through cutoff; same nominal/conservative basis at both endpoints",
+      "states": "Provisional if residual or valuation/terms missing",
+      "syntheticExample": "40m + 9.7m − 7m − 2m + .3m = 41m",
+      "changes": "Journal, dated valuations and risk classification",
+      "unchangedBy": "Internal cash movement alone"
+    },
+    {
+      "id": "MB-22",
+      "routes": [
+        "Forecast",
+        "Dashboard"
+      ],
+      "labels": [
+        "Cash projection",
+        "Year-end cash",
+        "Lowest cash",
+        "Cash outlook",
+        "Projected balances"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.forecast; generatedForecast; accounts; receivables",
+      "definition": "App.forecast; 020 auto_forecast; forecast_match_valid",
+      "formula": "Opening cash plus cumulative daily signed schedule changes; minimum includes opening cash",
+      "cutoff": "After asOf through Dec 31 selected year; Dashboard through next year from November",
+      "states": "Projection; optional switch; negative low alert; no schedule shows —",
+      "syntheticExample": "10m − 2m + 5m = 13m",
+      "changes": "Cash actuals, pending schedule, optional collections, verified links",
+      "unchangedBy": "Category icons, market change alone"
+    },
+    {
+      "id": "MB-23",
+      "routes": [
+        "Forecast"
+      ],
+      "labels": [
+        "Schedules",
+        "Obligations",
+        "Change",
+        "Settled",
+        "Review match",
+        "Optional"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.forecast and generatedForecast; /api/forecast-matches",
+      "definition": "server/app.ts; forecast_items; 020 forecast_match_valid",
+      "formula": "Manual signed amounts and valid match flag; generated display first 120 rows up to year",
+      "cutoff": "From today through selected year; cash curve excludes today",
+      "states": "Scheduled/Optional/Settled/Review match",
+      "syntheticExample": "Matched 2m payment suppresses expected 2m",
+      "changes": "Edit schedule or match validity",
+      "unchangedBy": "Editing schedule does not post journal"
+    },
+    {
+      "id": "MB-24",
+      "routes": [
+        "Forecast",
+        "Savings Goals"
+      ],
+      "labels": [
+        "Savings plan",
+        "Base estimate",
+        "Scenario estimate",
+        "Current operating cash",
+        "Cash floor"
+      ],
+      "ui": [
+        "Plan.svelte"
+      ],
+      "api": "/api/goals/plan; /api/goals/plan/compare",
+      "definition": "027 goal_plan_compute; wealth_parts",
+      "formula": "Current operating cash sums available unallocated net; cash floor effective; scenario runs same dated calculation",
+      "cutoff": "From asOf to planReport horizon or scenario override",
+      "states": "Estimated, provisional when no cycle, missing input or unknown debt due",
+      "syntheticExample": "3.5m base with 1.5m gap",
+      "changes": "Forecast, actual cash, floor",
+      "unchangedBy": "What-if does not transfer funds"
+    },
+    {
+      "id": "MB-25",
+      "routes": [
+        "Forecast",
+        "Savings Goals"
+      ],
+      "labels": [
+        "Confirmed income",
+        "Optional income",
+        "Obligations",
+        "Surplus",
+        "Requested",
+        "Planned funding",
+        "Funding gap",
+        "Scenario gap"
+      ],
+      "ui": [
+        "Plan.svelte"
+      ],
+      "api": "compare.base/scenario.cycles",
+      "definition": "027 goal_plan_compute",
+      "formula": "Capacity = max(0, min(net cycle inflow, minimum cycle balance − floor)); per goal capacity limits receipt to deadline; requested − allocated gives gap",
+      "cutoff": "Actual pay cycles to next payday − 1 or horizon; date-grouped flows",
+      "states": "Base/optional separate, only explicit verified link excludes manual bonus as posted",
+      "syntheticExample": "2m THR before deadline can close 1.5m gap with buffer",
+      "changes": "Bonus date/amount, obligations, goal order",
+      "unchangedBy": "Late bonus and optional inflow cannot create a pay cycle"
+    },
+    {
+      "id": "MB-26",
+      "routes": [
+        "Savings Goals",
+        "Forecast"
+      ],
+      "labels": [
+        "Estimated target",
+        "Target gap",
+        "Eligible pay cycles",
+        "Required per cycle",
+        "Planned per cycle",
+        "After planned contributions",
+        "Priority"
+      ],
+      "ui": [
+        "Plan.svelte"
+      ],
+      "api": "/api/goals/plan; /api/goals/plan-settings",
+      "definition": "024 goal_price; 027 goal_plan_compute; goal_plan_versions",
+      "formula": "Target nominal or round(base price × (1+r)^years, 0); gap=max(0,target − estimatedByDue); planningGap deducts linked commitment; ceil(planningGap/eligible cycles); remainder subtracts modeled contributions",
+      "cutoff": "Effective assumptions at asOf ordered by effective/recorded/ref; cycles on/before due",
+      "states": "Unknown rate/target, missing date, partial, overdue, outside horizon",
+      "syntheticExample": "500m at 4 percent for 5 years → 608326451",
+      "changes": "Date, price, liquidity, growth, priorities, contribution override",
+      "unchangedBy": "Actual goal funded unaffected by what-if"
+    },
+    {
+      "id": "MB-27",
+      "routes": [
+        "Wealth"
+      ],
+      "labels": [
+        "Portfolio market value",
+        "Remaining cost",
+        "Unrealized P&L",
+        "Realized P&L",
+        "Net dividends",
+        "Net interest"
+      ],
+      "ui": [
+        "Wealth.svelte"
+      ],
+      "api": "wealth.portfolio",
+      "definition": "020 wealth_holdings; 025 wealth_report",
+      "formula": "Sum known gross and unrealized, remaining bases, realized, dividend and interest separately",
+      "cutoff": "As-of, including history through cutoff",
+      "states": "Partial if any missing value; no holding gross 0; all unknown gross null",
+      "syntheticExample": "10m cost → 8m value, −2m unrealized",
+      "changes": "Trade, valuation, settlement interest",
+      "unchangedBy": "Dividends do not directly increase unrealized"
+    },
+    {
+      "id": "MB-28",
+      "routes": [
+        "Wealth"
+      ],
+      "labels": [
+        "Instrument",
+        "Units",
+        "Stake fraction",
+        "Observed unit price (Rp)",
+        "Average cost",
+        "Remaining basis",
+        "Last observation",
+        "Valuation method"
+      ],
+      "ui": [
+        "Wealth.svelte"
+      ],
+      "api": "wealth.holdings",
+      "definition": "020 wealth_quantity/wealth_holdings; 025 wealth_report",
+      "formula": "Known snapshot qty with trade deltas or verified explicit fraction; basis postings; average basis/positive qty; observed price only current verified units",
+      "cutoff": "Latest eligible observation, journal cutoff",
+      "states": "Unknown/stale/invalid/future/post trade/unverified/same-day ambiguity",
+      "syntheticExample": "100 units with 10m basis gives 100k average",
+      "changes": "Unit movement, acquisitions, verified observation",
+      "unchangedBy": "Fraction instrument does not fabricate unit price"
+    },
+    {
+      "id": "MB-29",
+      "routes": [
+        "Wealth"
+      ],
+      "labels": [
+        "Unrealized P&L",
+        "Disposed basis",
+        "Realized P&L",
+        "Included fees & taxes"
+      ],
+      "ui": [
+        "Wealth.svelte"
+      ],
+      "api": "wealth.holdings",
+      "definition": "020 wealth_holdings; 025 wealth_report",
+      "formula": "Gross minus remaining basis; net sales minus disposed basis; divide respective P&L by matching positive basis; report charges metadata once",
+      "cutoff": "All journal activity through asOf",
+      "states": "Rate unknown with missing denominator; partial trade costs",
+      "syntheticExample": "4m disposed + 1m gain = 5m net proceeds",
+      "changes": "Buy cost, sale basis, market price, fees",
+      "unchangedBy": "Settlement does not realize again"
+    },
+    {
+      "id": "MB-30",
+      "routes": [
+        "Wealth"
+      ],
+      "labels": [
+        "Estimated net proceeds",
+        "Liquidity",
+        "Available on",
+        "Unsettled",
+        "Settled",
+        "Settlements"
+      ],
+      "ui": [
+        "Wealth.svelte"
+      ],
+      "api": "wealth.holdings and settlements",
+      "definition": "020 wealth_holdings; 025 wealth_report; wealth_sales; journals",
+      "formula": "Prefer net quote, else gross less known exit cost or eligible contract redemption; pending proceeds until settlement journal cutoff",
+      "cutoff": "As-of; earliest date from quote/config",
+      "states": "Pending, overdue, date unknown, settled; no assumed cost",
+      "syntheticExample": "5m pending becomes 5m settled",
+      "changes": "Trade, settlement confirmation, exit quote or terms",
+      "unchangedBy": "Projected payout does not post"
+    },
+    {
+      "id": "MB-31",
+      "routes": [
+        "Wealth"
+      ],
+      "labels": [
+        "Principal",
+        "Maturity",
+        "Projected interest",
+        "Projected payout",
+        "Early redemption",
+        "Terms history"
+      ],
+      "ui": [
+        "Wealth.svelte",
+        "Evidence.svelte"
+      ],
+      "api": "wealth.deposits; /api/wealth/history/:subject",
+      "definition": "025 wealth_deposits; deposit_terms_at; wealth_terms_versions",
+      "formula": "Simple or capitalized net rate; remaining fraction; subtract credited amounts from unpaid interest; net early principal if forfeit and penalty known",
+      "cutoff": "Latest effective term version on/before asOf",
+      "states": "Unknown early/rollover/prohibited/verify maturity; quote separate",
+      "syntheticExample": "10m principal + .16m net = 10.16m projected; 9.95m early",
+      "changes": "Contract versions, fraction, credited interest/redemption",
+      "unchangedBy": "Forecast does not post cash"
+    },
+    {
+      "id": "MB-32",
+      "routes": [
+        "Wealth"
+      ],
+      "labels": [
+        "Valuation history",
+        "Valuation & contract history"
+      ],
+      "ui": [
+        "Wealth.svelte",
+        "Evidence.svelte"
+      ],
+      "api": "overview.valuationHistory; /api/wealth/history/:subject",
+      "definition": "server/app.ts latest 24 valuations; 025 wealth_evidence_history",
+      "formula": "Dated observations and audit versions with source value/units/quote/terms",
+      "cutoff": "At or before asOf for plotted history; audit endpoint per subject",
+      "states": "Verified/Unverified; chart verified points",
+      "syntheticExample": "Old mark 8m, new 12m",
+      "changes": "Add or correct dated evidence",
+      "unchangedBy": "Audit display does not post"
+    },
+    {
+      "id": "MB-33",
+      "routes": [
+        "Savings Goals"
+      ],
+      "labels": [
+        "Nominal target",
+        "Allocated cost",
+        "Current value",
+        "Estimated net",
+        "Nominal shortfall",
+        "Net by due date",
+        "Nominal due-date gap"
+      ],
+      "ui": [
+        "Wealth.svelte"
+      ],
+      "api": "wealth.goals",
+      "definition": "025 summaries/goals in wealth_report; 020 wealth_parts",
+      "formula": "Aggregated goal slices; progress net/target; shortfall max(0,target − net); due date eligibility based on available_on and non-uncertain",
+      "cutoff": "As-of; net by due uses deadline",
+      "states": "Partial/Unknown when quote, mark/date missing",
+      "syntheticExample": "30m target, 27m gross, 26.9m net, 3.1m gap",
+      "changes": "Marks, allocation, fee quotes, signed obligations and availability",
+      "unchangedBy": "Contribution cost alone does not establish funding"
+    },
+    {
+      "id": "MB-34",
+      "routes": [
+        "Savings Goals"
+      ],
+      "labels": [
+        "Assigned assets",
+        "General Portfolio",
+        "Available on",
+        "Linked plan Spent"
+      ],
+      "ui": [
+        "Wealth.svelte"
+      ],
+      "api": "wealth.allocations; wealth.goals[].linkedSpending",
+      "definition": "020 wealth_allocated/wealth_parts; 025 wealth_report",
+      "formula": "Cost/value/net split by quantity or Rp; unassigned goal null; linked spending by plan; availability max date where fully known",
+      "cutoff": "As-of per slice and actual plan cutoff",
+      "states": "Unknown availability reported",
+      "syntheticExample": "60 percent of 8m is 4.8m, rest 3.2m",
+      "changes": "Allocate/release, real moves, purchases/sales",
+      "unchangedBy": "Virtual assignment does not post"
+    },
+    {
+      "id": "MB-35",
+      "routes": [
+        "Savings Goals"
+      ],
+      "labels": [
+        "Emergency runway",
+        "Ready now",
+        "Monthly essentials",
+        "Runway",
+        "Target months"
+      ],
+      "ui": [
+        "Wealth.svelte"
+      ],
+      "api": "wealth.emergency",
+      "definition": "025 wealth_report; owner_setting_versions",
+      "formula": "Sum eligible emergency ready / positive verified monthly essentials setting",
+      "cutoff": "As-of current goal slices and dated setting",
+      "states": "Unknown missing denominator; months to six decimals in SQL",
+      "syntheticExample": "10m / 5m = 2 months",
+      "changes": "Ready emergency allocation or essentials setting",
+      "unchangedBy": "Partial-month budget and locked value"
+    },
+    {
+      "id": "MB-36",
+      "routes": [
+        "Savings Circle"
+      ],
+      "labels": [
+        "Expected payout",
+        "Paid in",
+        "Received",
+        "Obligation",
+        "Written off",
+        "Recovery estimate",
+        "Circle terms"
+      ],
+      "ui": [
+        "Wealth.svelte",
+        "Evidence.svelte"
+      ],
+      "api": "wealth.circles; overview.arisanSlots; /api/wealth/history/:subject",
+      "definition": "025 wealth_circle/circle_terms_at; wealth_terms_versions",
+      "formula": "Claim=max(0,(right if known else paid)−received−loss); incurred total less paid; explicit recovery capped by claim",
+      "cutoff": "Dated opening/terms and posted custom Circle actions through asOf",
+      "states": "Opening record/open/closed, unknown timing or obligations",
+      "syntheticExample": "10m claim, 4m partial payout → 6m remaining",
+      "changes": "Confirmed contribution, payout, write-off, terms",
+      "unchangedBy": "Payout not ordinary income"
+    },
+    {
+      "id": "MB-37",
+      "routes": [
+        "Receivables"
+      ],
+      "labels": [
+        "Outstanding",
+        "By person",
+        "Original",
+        "Collected",
+        "Written off",
+        "Opened",
+        "Due"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.receivables; /api/receivables[/schedule]",
+      "definition": "012 receivable_overview and record_receivable; 017 account_balances",
+      "formula": "Sum outstanding claim balances; per-person grouping; collection/write-off derived from action postings",
+      "cutoff": "Database Jakarta today for view; due date and status from claim",
+      "states": "Updating while saving/refetching; settled/overdue states",
+      "syntheticExample": "50k claim less 20k collected → 30k",
+      "changes": "Actual collection, lending, write-off and split",
+      "unchangedBy": "Forecast toggle alone does not move cash"
+    },
+    {
+      "id": "MB-38",
+      "routes": [
+        "Receivables",
+        "Split receipt"
+      ],
+      "labels": [
+        "By receipt",
+        "Personal expense",
+        "Review shares",
+        "Record split receipt",
+        "Correct receipt"
+      ],
+      "ui": [
+        "App.svelte",
+        "ReceiptSplit.svelte"
+      ],
+      "api": "/api/split-receipts; /api/receipt-text",
+      "definition": "016 record_split_receipt; ReceiptSplit; receipt-math.ts; receipt-ocr.ts",
+      "formula": "Printed total= subtotal + tax + service − discount; distribute by equal/custom/itemized weights, largest remainder; personal cost= total − other shares",
+      "cutoff": "Entered journal date; newest current receipts; archived/reversed claims excluded in overview",
+      "states": "OCR candidate text, needs review; correction blocked after collection/loss",
+      "syntheticExample": "150k = 50k consumption + 100k claims",
+      "changes": "Post reviewed receipt or eligible correction",
+      "unchangedBy": "Scan, preview and draft do not create claims"
+    },
+    {
+      "id": "MB-39",
+      "routes": [
+        "Settings"
+      ],
+      "labels": [
+        "Appearance",
+        "Category directory"
+      ],
+      "ui": [
+        "App.svelte",
+        "theme.ts"
+      ],
+      "api": "localStorage; overview.categories; /api/categories",
+      "definition": "007 category_versions/revise_category/category_for_date; 018 icon metadata; 026 category_directory",
+      "formula": "Per-device theme; effective name/archive, static category identity and hierarchy, one version per date",
+      "cutoff": "Effective category on journal date; current directory",
+      "states": "409 conflict on repeated effective date",
+      "syntheticExample": "Dec 29 original, Dec 30 archive is distinct",
+      "changes": "Dated version or local theme selection",
+      "unchangedBy": "Does not create journals"
+    },
+    {
+      "id": "MB-40",
+      "routes": [
+        "Settings"
+      ],
+      "labels": [
+        "Yearly forecast schedules",
+        "Financial settings",
+        "Effective",
+        "Salary day"
+      ],
+      "ui": [
+        "App.svelte"
+      ],
+      "api": "overview.yearSchedules; overview.settings; /api/year-schedules; /api/settings",
+      "definition": "source_year_settings; owner_setting_versions; generated_obligations",
+      "formula": "Stored schedule parameters; latest effective value per setting asOf",
+      "cutoff": "Schedule by year, settings effective cutoff",
+      "states": "Assumption until actual posting",
+      "syntheticExample": "Warning threshold .70 flags at 70 percent",
+      "changes": "Schedule/rate/floor edits alter prospective values",
+      "unchangedBy": "No actual ledger write"
+    },
+    {
+      "id": "MB-41",
+      "routes": [
+        "Guide",
+        "More"
+      ],
+      "labels": [
+        "How it works",
+        "Open page",
+        "Workspace",
+        "Planning",
+        "Management"
+      ],
+      "ui": [
+        "Guide.svelte",
+        "App.svelte"
+      ],
+      "api": "Static guide topics and route groups",
+      "definition": "src/Guide.svelte; App.workspaceGroups",
+      "formula": "Navigation and examples; no financial aggregation",
+      "cutoff": "Current client build",
+      "states": "Documentation",
+      "syntheticExample": "Open Accounts from Balance Check topic",
+      "changes": "Navigation and static content",
+      "unchangedBy": "No money movement"
+    },
+    {
+      "id": "MB-42",
+      "routes": [
+        "Login"
+      ],
+      "labels": [
+        "Access token",
+        "Sign in"
+      ],
+      "ui": [
+        "server/app.ts"
+      ],
+      "api": "GET/POST /login",
+      "definition": "server/app.ts owner-session gate",
+      "formula": "Token-gated session for non-demo runtime",
+      "cutoff": "Environment session lifetime",
+      "states": "Private authentication screen",
+      "syntheticExample": "Owner opens gated route",
+      "changes": "Session/sign-in",
+      "unchangedBy": "Financial reports unaffected"
+    }
+  ]
+}

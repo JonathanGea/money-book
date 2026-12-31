@@ -1,0 +1,61 @@
+/* One visible boundary for composite inputs. */
+body :is(.category-search,form[role=search]){
+ border:1px solid var(--line);border-radius:var(--radius-md)
+}
+body :is(.category-search,form[role=search]):focus-within{
+ outline:2px solid var(--brand);outline-offset:1px;box-shadow:none;border-color:transparent
+}
+body :is(.category-search,form[role=search]) input[type=search]{
+ border:0;outline:none;box-shadow:none;background:transparent;border-radius:inherit
+}
+body :is(input:not([type=checkbox],[type=radio]),select,textarea,.choice-trigger,.picker-trigger):focus-visible{
+ outline:2px solid var(--brand);outline-offset:2px
+}
+body label:has(>input:is([type=checkbox],[type=radio])){
+ min-height:44px;cursor:pointer;display:flex;align-items:center;gap:10px
+}
+body label:has(>input:is([type=checkbox],[type=radio]):disabled){opacity:.6;cursor:not-allowed}
+body label:has(>input:is([type=checkbox],[type=radio]):focus-visible){outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
+body label>input:is([type=checkbox],[type=radio]){
+ accent-color:var(--brand);cursor:inherit;outline:none
+}
+body label>input[type=checkbox],body label>input[type=radio]:not(.radio-options.compact input){
+ box-sizing:border-box;appearance:none;display:grid;place-content:center;
+ position:static!important;opacity:1!important;flex:0 0 20px;
+ height:20px!important;min-height:20px!important;width:20px!important;
+ padding:0!important;margin:0;border:1.5px solid var(--muted)!important;
+ border-radius:5px!important;background:var(--surface)!important
+}
+body label>input[type=radio]:not(.radio-options.compact input){border-radius:50%!important}
+body label>input:is([type=checkbox],[type=radio]):is(:checked,:indeterminate):not(.radio-options.compact input[type=radio]){
+ background:var(--brand)!important;border-color:var(--brand)!important
+}
+body input[type=checkbox]:checked:before{
+ content:'';width:11px;height:6px;border:solid var(--white);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)
+}
+body input[type=checkbox]:indeterminate:before{content:'';width:10px;height:2px;background:var(--white);border:none;transform:none}
+body input[type=radio]:checked:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--white)}
+@media(forced-colors:active){body label input:is([type=checkbox],[type=radio]){appearance:auto!important}body label input:before{display:none}}
+body .editor-workspace{border-top:1px solid var(--line);box-shadow:none}
+body .inline-workspace{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}
+body .entry-dialog .modal .submit{position:sticky;bottom:8px;z-index:1;min-height:46px}
+body .entry-dialog .modal{scroll-padding-block:72px}
+.entry-dialog{scroll-padding-block:72px}
+.entry-dialog.account-sheet{padding:0 16px 24px;overflow-wrap:anywhere}
+.account-sheet .editor-header{display:flex;align-items:center;justify-content:space-between}
+.account-sheet .editor-header .close{position:static}
+.account-sheet h2:focus,.entry-dialog h2:focus{outline:none}
+body .risk,body .cash-summary .risk b,body .account-name small.risk{color:var(--warning)}
+.reveal{min-height:44px}
+.fold{display:grid;grid-template-rows:0fr;opacity:0}
+.fold>div{min-height:0;overflow:hidden;padding-inline:4px;margin-inline:-4px}
+.fold[aria-hidden=false]{grid-template-rows:1fr;opacity:1}
+summary{list-style:none}
+:is(.phase,.receipt-form) details>summary::after{content:'View';font-size:12px;font-weight:600;color:var(--brand);margin-left:10px}
+:is(.phase,.receipt-form) details[open]>summary::after{content:'Hide'}
+@media(prefers-reduced-motion:no-preference){
+ .fold{transition:grid-template-rows .19s ease-out,opacity .18s ease-out}
+ .entry-dialog{transition-duration:.19s}
+ .inline-workspace{animation:short-edit .18s ease-out}
+ @keyframes short-edit{from{opacity:0;transform:translateY(-4px)}}
+}

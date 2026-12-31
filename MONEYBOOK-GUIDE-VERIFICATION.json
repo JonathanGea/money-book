@@ -1,0 +1,235 @@
+{
+  "calendar": {
+    "salary": "2027-01-25",
+    "bill": "2027-01-26",
+    "goalDue": "2027-01-31"
+  },
+  "cases": [
+    {
+      "label": "Zero opening, receipt after bill, before deadline",
+      "opening": "0",
+      "floor": "0",
+      "base": {
+        "gap": "1500000",
+        "goals": [
+          {
+            "goal": "guide1",
+            "funded": "3000000",
+            "requested": "3000000"
+          },
+          {
+            "goal": "guide2",
+            "funded": "500000",
+            "requested": "2000000"
+          }
+        ],
+        "income": "5000000",
+        "payday": "2027-01-25",
+        "surplus": "3500000",
+        "through": "2027-02-05",
+        "allocated": "3500000",
+        "requested": "5000000",
+        "obligations": "1500000",
+        "optionalIncome": "0"
+      },
+      "scenario": {
+        "gap": "1500000",
+        "goals": [
+          {
+            "goal": "guide1",
+            "funded": "3000000",
+            "requested": "3000000"
+          },
+          {
+            "goal": "guide2",
+            "funded": "500000",
+            "requested": "2000000"
+          }
+        ],
+        "income": "7000000",
+        "payday": "2027-01-25",
+        "surplus": "3500000",
+        "through": "2027-02-05",
+        "allocated": "3500000",
+        "requested": "5000000",
+        "obligations": "1500000",
+        "optionalIncome": "2000000"
+      },
+      "remaining": {
+        "guide1": "0",
+        "guide2": "1500000"
+      }
+    },
+    {
+      "label": "Zero opening, receipt by bill date",
+      "opening": "0",
+      "floor": "0",
+      "base": {
+        "gap": "1500000",
+        "goals": [
+          {
+            "goal": "guide1",
+            "funded": "3000000",
+            "requested": "3000000"
+          },
+          {
+            "goal": "guide2",
+            "funded": "500000",
+            "requested": "2000000"
+          }
+        ],
+        "income": "5000000",
+        "payday": "2027-01-25",
+        "surplus": "3500000",
+        "through": "2027-02-05",
+        "allocated": "3500000",
+        "requested": "5000000",
+        "obligations": "1500000",
+        "optionalIncome": "0"
+      },
+      "scenario": {
+        "gap": "0",
+        "goals": [
+          {
+            "goal": "guide1",
+            "funded": "3000000",
+            "requested": "3000000"
+          },
+          {
+            "goal": "guide2",
+            "funded": "2000000",
+            "requested": "2000000"
+          }
+        ],
+        "income": "7000000",
+        "payday": "2027-01-25",
+        "surplus": "5000000",
+        "through": "2027-02-05",
+        "allocated": "5000000",
+        "requested": "5000000",
+        "obligations": "1500000",
+        "optionalIncome": "2000000"
+      },
+      "remaining": {
+        "guide1": "0",
+        "guide2": "0"
+      }
+    },
+    {
+      "label": "Opening 2m, receipt after bill, before deadline",
+      "opening": "2000000",
+      "floor": "0",
+      "base": {
+        "gap": "1500000",
+        "goals": [
+          {
+            "goal": "guide1",
+            "funded": "3000000",
+            "requested": "3000000"
+          },
+          {
+            "goal": "guide2",
+            "funded": "500000",
+            "requested": "2000000"
+          }
+        ],
+        "income": "5000000",
+        "payday": "2027-01-25",
+        "surplus": "3500000",
+        "through": "2027-02-05",
+        "allocated": "3500000",
+        "requested": "5000000",
+        "obligations": "1500000",
+        "optionalIncome": "0"
+      },
+      "scenario": {
+        "gap": "0",
+        "goals": [
+          {
+            "goal": "guide1",
+            "funded": "3000000",
+            "requested": "3000000"
+          },
+          {
+            "goal": "guide2",
+            "funded": "2000000",
+            "requested": "2000000"
+          }
+        ],
+        "income": "7000000",
+        "payday": "2027-01-25",
+        "surplus": "5500000",
+        "through": "2027-02-05",
+        "allocated": "5000000",
+        "requested": "5000000",
+        "obligations": "1500000",
+        "optionalIncome": "2000000"
+      },
+      "remaining": {
+        "guide1": "0",
+        "guide2": "0"
+      }
+    },
+    {
+      "label": "Opening 2m, receipt after deadline",
+      "opening": "2000000",
+      "floor": "0",
+      "base": {
+        "gap": "1500000",
+        "goals": [
+          {
+            "goal": "guide1",
+            "funded": "3000000",
+            "requested": "3000000"
+          },
+          {
+            "goal": "guide2",
+            "funded": "500000",
+            "requested": "2000000"
+          }
+        ],
+        "income": "5000000",
+        "payday": "2027-01-25",
+        "surplus": "3500000",
+        "through": "2027-02-05",
+        "allocated": "3500000",
+        "requested": "5000000",
+        "obligations": "1500000",
+        "optionalIncome": "0"
+      },
+      "scenario": {
+        "gap": "1500000",
+        "goals": [
+          {
+            "goal": "guide1",
+            "funded": "3000000",
+            "requested": "3000000"
+          },
+          {
+            "goal": "guide2",
+            "funded": "500000",
+            "requested": "2000000"
+          }
+        ],
+        "income": "7000000",
+        "payday": "2027-01-25",
+        "surplus": "5500000",
+        "through": "2027-02-05",
+        "allocated": "3500000",
+        "requested": "5000000",
+        "obligations": "1500000",
+        "optionalIncome": "2000000"
+      },
+      "remaining": {
+        "guide1": "0",
+        "guide2": "1500000"
+      }
+    }
+  ],
+  "category": {
+    "conflict": {
+      "error": "duplicate key value violates unique constraint \"category_versions_pkey\""
+    },
+    "acceptedDifferentDate": true
+  }
+}

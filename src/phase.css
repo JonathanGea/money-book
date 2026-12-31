@@ -1,0 +1,22 @@
+.phase{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;grid-column:1/-1}
+.phase .pair,.pool button{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding:5px 0}
+.phase .pair>:last-child{text-align:right;margin-left:auto}
+.phase .pair>button:last-child{margin-left:0}
+.phase p,.phase small,.pool small{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0}
+.phase h3{font:650 17px var(--font-display);margin:12px 0 6px}
+.phase .warning,.phase [role=alert]{color:var(--warning)}
+.phase .accent,.pool button{color:var(--brand)}
+.phase details{border-top:1px solid var(--line);margin-top:8px}
+.phase summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:650;color:var(--brand-deep)}
+.phase form{display:grid;gap:10px;margin:12px 0;align-items:end}
+.phase label{display:grid;gap:5px;font-size:13px;font-weight:600;min-width:0}
+.phase :is(input,select){background:var(--surface);color:inherit;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);min-width:0;max-width:100%;font-size:16px}
+.phase form :is(input,select){width:100%}
+.phase label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px}
+.phase input[type=checkbox]{width:20px;accent-color:var(--brand)}
+.phase button,.pool button{min-height:44px}
+.pool{margin:0 0 12px 4px;border-left:2px solid var(--brand);padding-left:12px}
+.pool button{width:100%;font-size:13px}
+.phase .wide{grid-column:1/-1}
+@media(min-width:760px){.phase form{grid-template-columns:repeat(2,minmax(0,1fr))}.phase .columns{display:grid;grid-template-columns:1fr 1fr;gap:28px}}
+@media(prefers-reduced-motion:no-preference){.phase details[open]>div{animation:revealPhase .16s ease-out}@keyframes revealPhase{from{opacity:.25;transform:translateY(-3px)}}}

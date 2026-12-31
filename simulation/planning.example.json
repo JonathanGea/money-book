@@ -1,0 +1,259 @@
+{
+  "firstMonth": "2026-12",
+  "lastMonth": "2027-12",
+  "closingCash": "20500000.00",
+  "closingDebt": 1900000,
+  "creditLimit": 18000000,
+  "salary": 11200000,
+  "payday": 25,
+  "essential": 3500000,
+  "circleOpening": 8000000,
+  "circleContribution": 1350000,
+  "optional": [
+    [
+      "2027-02-25",
+      "Seasonal income",
+      8400000
+    ],
+    [
+      "2027-03-25",
+      "Annual bonus",
+      23500000
+    ],
+    [
+      "2027-12-18",
+      "Other expected income",
+      3200000
+    ]
+  ],
+  "portfolio": [
+    [
+      "7400000",
+      "6900000"
+    ],
+    [
+      "5800000",
+      "6100000"
+    ]
+  ],
+  "events": [
+    [
+      "trip-january",
+      "January Lakeside Trip",
+      "2027-01-07",
+      "2027-01-15",
+      "2027-01-07",
+      1800000,
+      "travel",
+      true
+    ],
+    [
+      "trip-march",
+      "March Coastal Trip",
+      "2027-03-27",
+      "2027-03-30",
+      "2027-03-27",
+      3600000,
+      "travel",
+      true
+    ],
+    [
+      "graduation",
+      "Graduation Celebration",
+      "",
+      "",
+      "2027-10-01",
+      5400000,
+      "family-event",
+      false
+    ]
+  ],
+  "education": 1000000,
+  "rules": [
+    [
+      "MEAL",
+      "Meals",
+      "Food & Beverage",
+      "daily",
+      22000,
+      1
+    ],
+    [
+      "coffee",
+      "Coffee",
+      "Food & Beverage",
+      "daily",
+      23500,
+      0
+    ],
+    [
+      "snacks",
+      "Snacks",
+      "Food & Beverage",
+      "daily",
+      25000,
+      0
+    ],
+    [
+      "beverages",
+      "Beverages",
+      "Food & Beverage",
+      "flexible",
+      114500,
+      0
+    ],
+    [
+      "eggs",
+      "Eggs",
+      "Groceries",
+      "flexible",
+      136000,
+      1
+    ],
+    [
+      "chicken",
+      "Chicken",
+      "Groceries",
+      "flexible",
+      157500,
+      1
+    ],
+    [
+      "rice",
+      "Rice & Staples",
+      "Groceries",
+      "flexible",
+      179000,
+      1
+    ],
+    [
+      "vegetables",
+      "Vegetables & Spices",
+      "Groceries",
+      "flexible",
+      200500,
+      1
+    ],
+    [
+      "rent",
+      "Rent",
+      "Bills",
+      "fixed",
+      222000,
+      1,
+      2
+    ],
+    [
+      "internet",
+      "Internet",
+      "Bills",
+      "fixed",
+      243500,
+      1,
+      1
+    ],
+    [
+      "power",
+      "Electricity",
+      "Bills",
+      "fixed",
+      265000,
+      1,
+      1
+    ],
+    [
+      "spotify",
+      "Spotify",
+      "Bills",
+      "fixed",
+      286500,
+      0,
+      1
+    ],
+    [
+      "youtube",
+      "YouTube",
+      "Bills",
+      "fixed",
+      308000,
+      0,
+      1
+    ],
+    [
+      "netflix",
+      "Netflix",
+      "Bills",
+      "fixed",
+      329500,
+      0,
+      1
+    ],
+    [
+      "software",
+      "Software subscription",
+      "Bills",
+      "fixed",
+      351000,
+      0,
+      20
+    ],
+    [
+      "cloud",
+      "Cloud Services",
+      "Bills",
+      "fixed",
+      372500,
+      0,
+      31
+    ],
+    [
+      "commute",
+      "Commute",
+      "Transport",
+      "flexible",
+      394000,
+      1
+    ],
+    [
+      "fuel",
+      "Fuel",
+      "Transport",
+      "flexible",
+      415500,
+      1
+    ],
+    [
+      "support",
+      "Family Support",
+      "Family",
+      "fixed",
+      437000,
+      1,
+      1
+    ],
+    [
+      "CARE",
+      "Lifestyle shared",
+      "Lifestyle",
+      "flexible",
+      458500,
+      0
+    ],
+    [
+      "haircut",
+      "Haircut",
+      "Lifestyle",
+      "flexible",
+      480000,
+      0
+    ],
+    [
+      "massage",
+      "Massage",
+      "Lifestyle",
+      "flexible",
+      501500,
+      0
+    ]
+  ]
+}

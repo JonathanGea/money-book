@@ -1,0 +1,46 @@
+/* Plot surfaces reach the sides of the card, or the viewport on a phone.
+   Headings, summaries, dates and controls retain their own reading margins. */
+.route-content .panel:is(.cashflow,.pace-panel,.budget-chart,.forecast-report,.forecast-panel){
+ --plot-inset:20px;
+ padding-inline:var(--plot-inset);
+}
+@media (min-width:621px) and (max-width:1070px){
+ .route-content .panel:is(.cashflow,.pace-panel,.budget-chart,.forecast-report,.forecast-panel){--plot-inset:16px}
+}
+@media (max-width:620px){
+ .route-content.content:not(.journal-page){--plot-inset:16px;padding-inline:var(--plot-inset)}
+ .route-content .panel:is(.cashflow,.pace-panel,.budget-chart,.forecast-report,.forecast-panel){--plot-inset:inherit;padding-inline:0}
+}
+.route-content .chart-bleed{
+ margin-inline:calc(-1 * var(--plot-inset));
+ min-width:0;
+ position:relative;
+ touch-action:pan-y pinch-zoom;
+ -webkit-tap-highlight-color:transparent;
+ user-select:none;
+}
+.chart-bleed[role=slider]{cursor:crosshair}
+.chart-bleed[role=slider]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.chart-bleed>svg{display:block;overflow:hidden}
+.chart-bleed .chart-stroke{
+ fill:none;
+ stroke-linejoin:round;
+ stroke-linecap:round;
+ stroke-width:2.65;
+ filter:drop-shadow(0 4px 4px color-mix(in srgb,currentColor 29%,transparent));
+}
+.chart-bleed .chart-tip{
+ position:absolute;z-index:1;pointer-events:none;display:grid;gap:2px;
+ background:var(--ink);color:var(--white);border-radius:10px;width:max-content;
+ max-width:calc(100% - 24px);overflow-wrap:anywhere;padding:9px 12px;
+ box-shadow:0 4px 10px color-mix(in srgb,var(--ink) 14%,transparent)
+}
+.chart-tip span{font-size:12px;font-weight:500;opacity:.9}
+.chart-tip strong{font-size:16px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.chart-tip:empty{display:none}
+.dashboard-page .bar-cluster{border-radius:0}
+.dashboard-page .bar-cluster small{height:29px;padding-top:9px}
+.dashboard-page .bar-cluster.active-bar{
+ background:linear-gradient(transparent,var(--brand-soft) 68%,transparent);
+}
+.dashboard-page .bar-cluster.active-bar small{color:var(--brand-deep);font-weight:750;visibility:visible}

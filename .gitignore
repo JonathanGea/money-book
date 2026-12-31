@@ -1,0 +1,11 @@
+node_modules
+dist/
+.demo-db*/
+.env*
+private-data/
+
+.simulation-db-*/
+.staging-db*/
+artifacts/
+__pycache__/
+*.log
