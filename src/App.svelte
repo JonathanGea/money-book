@@ -348,7 +348,6 @@
   if(cutoff)headers.set('X-Moneybook-As-Of',cutoff);
   if(body!==undefined)headers.set('Content-Type','application/json');
   const r=await fetch('/api/'+path,{headers,...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})});
-  if(r.status===401){location.assign('/login');throw Error('Sign in required')}
   if(path.startsWith('overview?')&&r.ok){
    snapshotDates=r.headers.get('X-Moneybook-Dates')?.split(',')??[];
    snapshotReadOnly=r.headers.get('X-Moneybook-Read-Only')==='true';

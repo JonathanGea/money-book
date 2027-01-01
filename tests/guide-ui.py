@@ -6,7 +6,7 @@ out.mkdir(exist_ok=True,parents=True)
 origin='http://127.0.0.1:3000/'
 index=json.load(open('MONEYBOOK-METRICS.json'))
 routes={r['name'] for r in index['routes']}
-assert len(routes)==17 and len(index['metrics'])==42
+assert len(routes)==16 and len(index['metrics'])==41
 cases=json.load(open('MONEYBOOK-GUIDE-VERIFICATION.json'))['cases']
 assert [x['scenario']['gap'] for x in cases]==['1500000','0','0','1500000']
 expect.set_options(timeout=16000)
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
   search=p.get_by_label('Search Guide')
   sel=p.get_by_label('Filter by page')
   topics=p.locator('.topics>details')
-  expect(topics).to_have_count(24)
+  expect(topics).to_have_count(23)
   assert set(topics.evaluate_all('xs=>xs.map(x=>x.dataset.pageName)'))==routes
   p.wait_for_timeout(350)
   shot('index')
@@ -55,7 +55,7 @@ with sync_playwright() as pw:
   click(p.get_by_text('Reset filters'))
   expect(search).to_be_focused()
   flows=0
-  for i in range(24):
+  for i in range(23):
    t=topics.nth(i)
    s=t.locator('summary').first
    if t.get_attribute('open') is None:s.press('Enter')
@@ -79,8 +79,8 @@ with sync_playwright() as pw:
    expect(ex).to_be_hidden()
   body=p.locator('.topics').text_content()
   assert all(x in body for x in ['409','PGlite','MCP','Supabase','FDLY']) and 'mermaid' not in body.lower()
-  print(w,'24 topics',flows,'flows, reduced motion',reduce)
-  for name in sorted(routes-{'Login','Guide'}) if w==390 else ['Monthly Budget']:
+  print(w,'23 topics',flows,'flows, reduced motion',reduce)
+  for name in sorted(routes-{'Guide'}) if w==390 else ['Monthly Budget']:
    sel.select_option(name)
    click(topics.first.locator('summary').first)
    click(topics.first.get_by_role('button',name='Open '+name,exact=True))

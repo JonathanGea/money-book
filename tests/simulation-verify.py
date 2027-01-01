@@ -1,4 +1,4 @@
-"""Read-only API verification for authenticated synthetic simulation instances."""
+"""Read-only API verification for read-only synthetic simulation instances."""
 import argparse
 from datetime import date, timedelta
 from decimal import Decimal
@@ -11,12 +11,10 @@ import urllib.error
 D = Decimal
 parser = argparse.ArgumentParser()
 parser.add_argument("config", type=Path)
-parser.add_argument("token", type=Path)
 parser.add_argument("output", type=Path)
 parser.add_argument("ports", type=int, nargs="+")
 args = parser.parse_args()
 config = json.loads(args.config.read_text())
-token = args.token.read_text().strip()
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *unused):
@@ -26,18 +24,13 @@ class Preview:
     def __init__(self, port):
         self.origin = f"http://127.0.0.1:{port}"
         self.opener = urllib.request.build_opener(NoRedirect())
-        assert self.request("/api/health", 401).get("error")
-        assert self.request("/", 302, decode=False).headers["Location"] == "/login"
-        payload = urllib.parse.urlencode({"token": token}).encode()
-        login = self.request("/login", 303, data=payload, decode=False)
-        cookie = login.headers["Set-Cookie"]
-        assert all(flag in cookie for flag in ("Secure", "HttpOnly", "SameSite=Strict"))
-        self.cookie = cookie.split(";", 1)[0]
+        assert not self.request("/", decode=False).headers.get("Set-Cookie")
+        self.request("/login", 404)
         self.cutoff = self.request("/api/health")["asOf"]
         self.request("/api/transactions", 403, data=b"{}", content_type="application/json")
 
     def request(self, path, status=200, data=None, decode=True, content_type=None):
-        headers = {"Cookie": self.cookie} if hasattr(self, "cookie") else {}
+        headers = {}
         if content_type:
             headers["Content-Type"] = content_type
         request = urllib.request.Request(self.origin + path, data=data, headers=headers)

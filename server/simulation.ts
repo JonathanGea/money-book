@@ -309,7 +309,7 @@ if(import.meta.main){
   const host=process.env.MONEYBOOK_SIM_HOST??'127.0.0.1';
   if(localPreview&&host!=='127.0.0.1')throw Error('Preview snapshot must bind to loopback');
   if(dbPath!=='memory://'&&!localPreview)throw Error('Writable simulation is available only in local preview');
-  const app=await makeApp(dbPath,{asOf,localPreview,writable:localPreview&&dbPath!=='memory://',seed:db=>seedSimulation(db,config,asOf)});
+  const app=await makeApp(dbPath,{asOf,writable:localPreview&&dbPath!=='memory://',seed:db=>seedSimulation(db,config,asOf)});
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>void app.close().then(()=>process.exit(0)));
   await app.listen({host,port:Number(port)});
  } catch(error) {

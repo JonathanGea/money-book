@@ -1,59 +1,34 @@
 import {OCR_LIMIT,readReceiptImage} from './receipt-ocr.ts';
 import Fastify from 'fastify';
 import staticFiles from '@fastify/static';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { openDatabase } from './db.ts';
 
 interface SimulationOptions {
  asOf: string;
- localPreview?: boolean;
  writable?: boolean;
  seed: NonNullable<Parameters<typeof openDatabase>[1]>;
 }
 
 export async function makeApp(demoPath?: string, simulation?: SimulationOptions) {
  const demo = demoPath !== undefined;
- // Opt-in report clock only for the bundled synthetic dataset. No session or journal timestamps change.
+ // Opt-in report clock only for the bundled synthetic dataset. Journal timestamps stay real.
  if (simulation && (!/^\d{4}-\d{2}-\d{2}$/.test(simulation.asOf) ||
      new Date(simulation.asOf).toISOString().slice(0,10)!==simulation.asOf)) {
   throw new Error('Invalid simulation cutoff');
  }
  const reportDay = simulation ? `date '${simulation.asOf}'` : demo && process.env.MONEYBOOK_FIXTURE_CLOCK==='1'
   ? "date '2026-12-30'" : "(now() at time zone 'Asia/Jakarta')::date";
- const pin = process.env.OWNER_ACCESS_TOKEN ?? '';
- const requiresLogin = !demo || (!!simulation && !simulation.localPreview);
- if (requiresLogin && pin.length < 32) throw new Error('OWNER_ACCESS_TOKEN requires at least 32 characters');
  const db = await openDatabase(demoPath, simulation?.seed);
  const app = Fastify({bodyLimit:32768});
- const sessions = new Map<string,number>();
  app.addHook('onClose',()=>db.close());
  app.addHook('onRequest',async (req,reply)=>{
   reply.header('Cache-Control','no-store').header('X-Content-Type-Options','nosniff');
   if (simulation && !simulation.writable && req.method!=='GET' && req.method!=='HEAD' &&
-      !['/login','/api/goals/plan/what-if','/api/goals/plan/compare'].includes(req.url)) {
+      !['/api/goals/plan/what-if','/api/goals/plan/compare'].includes(req.url)) {
    return reply.code(403).send({error:'This simulation is a read-only dated snapshot'});
   }
-  if (!requiresLogin || req.url === '/login') return;
-  const key = /(?:^|;\s*)moneybook=([0-9a-f-]+)/.exec(req.headers.cookie ?? '')?.[1] ?? '';
-  if ((sessions.get(key) ?? 0) > Date.now()) return;
-  if (req.url.startsWith('/api/')) return reply.code(401).send({error:'Sign in required'});
-  return reply.redirect('/login');
- });
- app.get('/login',async (_,reply)=>reply.type('text/html').send('<!doctype html><meta name="viewport" content="width=device-width"><title>Sign in · Moneybook</title><form method="post"><label>Access token <input name="token" type="password" required></label><button>Sign in</button></form>'));
- app.addContentTypeParser('application/x-www-form-urlencoded',{parseAs:'string'},(_,body,done)=>done(null,Object.fromEntries(new URLSearchParams(body as string))));
- let lockedUntil = 0;
- app.post('/login',async (req,reply)=>{
-  if (!requiresLogin) return reply.redirect('/');
-  if (Date.now() < lockedUntil) return reply.code(429).send('Wait a few seconds before trying again');
-  lockedUntil = Date.now()+2000;
-  const entered = Buffer.from(String((req.body as {token?:string})?.token ?? ''));
-  const expected = Buffer.from(pin);
-  if (entered.length!==expected.length || !timingSafeEqual(entered,expected)) return reply.code(401).send('Invalid access token');
-  for (const [id,end] of sessions) if (end <= Date.now()) sessions.delete(id);
-  const key=randomUUID();
-  sessions.set(key,Date.now()+43200000);
-  return reply.header('Set-Cookie',`moneybook=${key}; Path=/; Max-Age=43200; Secure; HttpOnly; SameSite=Strict`).code(303).redirect('/');
  });
  app.addContentTypeParser(['image/jpeg','image/png'],{parseAs:'buffer',bodyLimit:OCR_LIMIT},(_,body,done)=>done(null,body));
  app.post('/api/receipt-text',{bodyLimit:OCR_LIMIT},async(req,reply)=>{

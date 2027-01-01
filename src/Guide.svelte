@@ -55,7 +55,7 @@
       <summary lang="en"><span class="closed">View calculation &amp; rules</span><span class="opened">Hide calculation &amp; rules</span></summary>
       <p>{t.detail}</p>
      </details>
-     {#if !['Guide','Login'].includes(t.page)}
+     {#if t.page!=='Guide'}
       <button lang="en" class="quiet" onclick={()=>ongo(t.page)}>Open {t.page}</button>
      {/if}
     </div>

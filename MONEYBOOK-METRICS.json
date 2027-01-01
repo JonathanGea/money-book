@@ -154,13 +154,6 @@
       "metrics": [
         "MB-38"
       ]
-    },
-    {
-      "name": "Login",
-      "entry": "/login",
-      "metrics": [
-        "MB-42"
-      ]
     }
   ],
   "metrics": [
@@ -1163,27 +1156,6 @@
       "syntheticExample": "Open Accounts from Balance Check topic",
       "changes": "Navigation and static content",
       "unchangedBy": "No money movement"
-    },
-    {
-      "id": "MB-42",
-      "routes": [
-        "Login"
-      ],
-      "labels": [
-        "Access token",
-        "Sign in"
-      ],
-      "ui": [
-        "server/app.ts"
-      ],
-      "api": "GET/POST /login",
-      "definition": "server/app.ts owner-session gate",
-      "formula": "Token-gated session for non-demo runtime",
-      "cutoff": "Environment session lifetime",
-      "states": "Private authentication screen",
-      "syntheticExample": "Owner opens gated route",
-      "changes": "Session/sign-in",
-      "unchangedBy": "Financial reports unaffected"
     }
   ]
 }

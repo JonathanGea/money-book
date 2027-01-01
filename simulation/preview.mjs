@@ -61,7 +61,6 @@ async function route(req,res){
  if(!path?.startsWith('/')||path.startsWith('//')||path.includes('\\'))return res.writeHead(400).end();
  const parsed=new URL(path,'http://preview.invalid');
  if(parsed.origin!=='http://preview.invalid')return res.writeHead(400).end();
- if(parsed.pathname==='/login'||parsed.pathname.startsWith('/login/'))return res.writeHead(404).end();
  const day=req.headers['x-moneybook-as-of']||workingDay;
  const target=targets.find(([date])=>date===day);
  if(!target)return res.writeHead(400).end();

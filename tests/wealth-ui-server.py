@@ -18,5 +18,4 @@ with tempfile.TemporaryDirectory(dir=root) as name:
     env = dict(os.environ, MONEYBOOK_DEMO='1', MONEYBOOK_DEMO_PATH='memory://',
                MONEYBOOK_FIXTURE_CLOCK='1', PORT=sys.argv[1])
     env.pop('DATABASE_URL', None)
-    env.pop('OWNER_ACCESS_TOKEN', None)
     subprocess.run(['node', 'server/app.ts'], cwd=sandbox, env=env, check=True)

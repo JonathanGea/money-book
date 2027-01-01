@@ -119,24 +119,19 @@ test('private staging import rolls back by default and is idempotent on an expli
  }finally{await db.close()}
 });
 
-test('production denies anonymous reports and sets a secure owner session cookie',async()=>{
- const token='test-value-only-for-local-owner-session';
+test('production serves the frontend and health directly and has no login route',async()=>{
  process.env.DATABASE_URL='postgresql://example:example@127.0.0.1:3999/never-used';
- process.env.OWNER_ACCESS_TOKEN=token;
  const app=await makeApp();
  try{
-  const denied=await app.inject('/api/overview');
-  assert.equal(denied.statusCode,401);
-  assert.equal((await app.inject('/')).statusCode,302);
-  const response=await app.inject({method:'POST',url:'/login',headers:{'content-type':'application/x-www-form-urlencoded'},payload:new URLSearchParams({token}).toString()});
-  assert.equal(response.statusCode,303);
-  const cookie=String(response.headers['set-cookie']);
-  assert.match(cookie,/Secure; HttpOnly; SameSite=Strict/);
-  assert.equal((await app.inject({url:'/',headers:{cookie:cookie.split(';')[0]}})).statusCode,200);
+  const home=await app.inject('/');
+  assert.equal(home.statusCode,200);
+  assert.equal(home.headers['set-cookie'],undefined);
+  assert.equal((await app.inject('/api/health')).statusCode,200);
+  assert.equal((await app.inject('/login')).statusCode,404);
+  assert.equal((await app.inject({method:'POST',url:'/login',payload:{}})).statusCode,404);
  }finally{
   await app.close();
   delete process.env.DATABASE_URL;
-  delete process.env.OWNER_ACCESS_TOKEN;
  }
 });
 
@@ -178,7 +173,7 @@ test('database group roles restrict Dot to the journal function and read-only re
  }finally{await db.close()}
 });
 
-test('production pg adapter runs migrations and serves a gated API over the PostgreSQL protocol',async()=>{
+test('production pg adapter runs migrations and serves a login-free API over the PostgreSQL protocol',async()=>{
  const {PGlite}=await import('@electric-sql/pglite');
  const {PGLiteSocketServer}=await import('@electric-sql/pglite-socket');
  const {default:pg}=await import('pg');
@@ -196,15 +191,12 @@ test('production pg adapter runs migrations and serves a gated API over the Post
   await migrate(admin);
   await admin.query(await readFile(new URL('../db/demo.sql',import.meta.url),'utf8'));
   process.env.DATABASE_URL=uri;
-  process.env.OWNER_ACCESS_TOKEN='local-test-value-owner-token-never-used-in-production';
   app=await makeApp();
-  const login=await app.inject({method:'POST',url:'/login',headers:{'content-type':'application/x-www-form-urlencoded'},payload:new URLSearchParams({token:process.env.OWNER_ACCESS_TOKEN}).toString()});
-  const cookie=String(login.headers['set-cookie']).split(';')[0];
-  const report=await app.inject({url:'/api/overview',headers:{cookie}});
+  const report=await app.inject('/api/overview');
   assert.equal(report.statusCode,200,report.body);
   assert.equal(report.json().demo,false);
   assert.equal(report.json().accounts.length,6);
-  const recorded=await app.inject({method:'POST',url:'/api/transactions',headers:{cookie},payload:{
+  const recorded=await app.inject({method:'POST',url:'/api/transactions',payload:{
    ref:'protocol-expense',kind:'expense',date:'2026-12-29',from:'bank',category:'coffee',amount:'25.42'
   }});
   assert.equal(recorded.statusCode,200,recorded.body);
@@ -214,7 +206,6 @@ test('production pg adapter runs migrations and serves a gated API over the Post
   await listener.stop();
   await database.close();
   delete process.env.DATABASE_URL;
-  delete process.env.OWNER_ACCESS_TOKEN;
  }
 });
 

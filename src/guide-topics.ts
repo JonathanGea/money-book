@@ -104,12 +104,8 @@ export const topics = [
  'Buka More untuk menemukan halaman di luar pintasan utama. Kelompok Workspace, Planning dan Management mengikuti daftar menu aplikasi.',
  'Pilih More lalu Savings Goals untuk memeriksa dana rumah. Di desktop gunakan sidebar.',
  'Home membuka Overview, Activity membuka Transactions dan Insights membuka Dashboard. Navigasi hanya memilih laporan. Tanggal dan saldo mengikuti aturan halaman tujuan.'),
- topic('Login','shield','Sign in',
- 'Pada instalasi dengan akses terbatas, masukkan Access token pemilik untuk membuka sesi pribadi.',
- 'Jika sesi berakhir saat melihat Accounts, masuk kembali untuk membaca laporan.',
- 'Akses mengikuti sesi perangkat. Preview sintetis dapat dibuka langsung. Masuk dan keluar tidak membuat transaksi.'),
  topic('Guide','book','Data & access',
  'Gunakan pencarian Guide untuk menemukan arti angka dan contoh sintetis. Moneybook Sheet asli tetap menjadi acuan pencatatan aktual.',
  'Cari “THR” untuk melihat dampak tanggal bonus. Semua contoh dalam panduan memakai data ilustrasi.',
- 'Preview memakai PGlite sintetis. Supabase produksi dan sinkronisasi langsung Sheet belum aktif. Impor workbook JSON memerlukan pemeriksaan terpisah oleh pengelola. Voice dan MCP masih rencana. Partial berarti sebagian nilai diketahui. Provisional memerlukan pemeriksaan. Unknown menandai data yang belum tersedia. Tanggal laporan memakai WIB dan tampilan rupiah biasanya hingga dua desimal.')
+ 'Preview memakai PGlite sintetis. Versi Railway memakai PostgreSQL. Sinkronisasi langsung Google Sheets belum tersedia. Impor workbook JSON memerlukan pemeriksaan terpisah oleh pengelola. Voice dan MCP masih rencana. Partial berarti sebagian nilai diketahui. Provisional memerlukan pemeriksaan. Unknown menandai data yang belum tersedia. Tanggal laporan memakai WIB dan tampilan rupiah biasanya hingga dua desimal.')
 ];

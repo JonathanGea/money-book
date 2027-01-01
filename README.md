@@ -24,13 +24,13 @@ node simulation/preview.mjs simulation/preview.example.json
 
 Open http://localhost:3400. This local simulation starts with fictional data and supports transaction entry, the in-app amount keypad and editing. The latest date opens the working ledger. Earlier dates show reference reports. The working ledger persists under `simulation/.simulation-db-working/`. The first start can take a moment while the database is seeded.
 
-The simulation is intended for the local computer or a private preview portal. Use the production configuration below for an authenticated app.
+The simulation is intended for the local computer or a private preview portal. Use the production configuration below to use PostgreSQL.
 
 ## Dedicated production database
 
-Use Node 24 and a dedicated PostgreSQL or private Supabase database. With the migration owner's `DATABASE_URL`, run `npm run migrate`. The runner applies numbered migrations once in a transaction. Apply `db/bootstrap/roles.sql` as the owner if the environment supports role provisioning. Assign the no-login group roles to dedicated authenticated database identities. Use the app identity's `DATABASE_URL` for serving traffic. Treat credentials, owner access token, backups and workbook archives as secrets.
+Use Node 24 and a dedicated PostgreSQL or private Supabase database. With the migration owner's `DATABASE_URL`, run `npm run migrate`. The runner applies numbered migrations once in a transaction. Apply `db/bootstrap/roles.sql` as the owner if the environment supports role provisioning. Assign the no-login group roles to dedicated authenticated database identities. Use the app identity's `DATABASE_URL` for serving traffic. Treat credentials, backups and workbook archives as secrets.
 
-Configure HTTPS, an independently generated `OWNER_ACCESS_TOKEN` of at least 32 characters, and `PORT` if the host supplies one. Run `npm run build` and `npm start`. The owner gate sets a Secure, HttpOnly, SameSite=Strict session cookie with a 12-hour lifetime. Sessions expire when the service restarts. One Fastify instance is sufficient for the current single-owner design.
+Set the application database connection as `DATABASE_URL`. On Railway, set `RAILPACK_NODE_VERSION=24`, use `npm ci && npm run build` for the build, `npm start` for the start command, and `/api/health` for the health check. Railway provides `PORT`. The dashboard and write endpoints accept requests without application login. Anyone who can reach the deployment can view and change records.
 
 The migrations revoke access to Moneybook relations and functions from standard public Data API roles. Check grants on the actual Supabase instance and do not expose the owner or app database identity in a browser bundle. Use a private direct PostgreSQL connection or the provider's session-mode connection for migrations. Hosted Supabase connectivity and default privileges still need confirmation in the dedicated target.
 
