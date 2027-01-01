@@ -126,7 +126,9 @@ test('production serves the frontend and health directly and has no login route'
   const home=await app.inject('/');
   assert.equal(home.statusCode,200);
   assert.equal(home.headers['set-cookie'],undefined);
-  assert.equal((await app.inject('/api/health')).statusCode,200);
+  const health=await app.inject('/api/health');
+  assert.equal(health.statusCode,503);
+  assert.deepEqual(health.json(),{ok:false,error:'Database connection unavailable'});
   assert.equal((await app.inject('/login')).statusCode,404);
   assert.equal((await app.inject({method:'POST',url:'/login',payload:{}})).statusCode,404);
  }finally{
@@ -192,6 +194,9 @@ test('production pg adapter runs migrations and serves a login-free API over the
   await admin.query(await readFile(new URL('../db/demo.sql',import.meta.url),'utf8'));
   process.env.DATABASE_URL=uri;
   app=await makeApp();
+  const health=await app.inject('/api/health');
+  assert.equal(health.statusCode,200);
+  assert.deepEqual(health.json(),{ok:true,demo:false});
   const report=await app.inject('/api/overview');
   assert.equal(report.statusCode,200,report.body);
   assert.equal(report.json().demo,false);

@@ -45,7 +45,16 @@ export async function makeApp(demoPath?: string, simulation?: SimulationOptions)
   const result=await rows('select record_split_receipt($1::jsonb,$2) id',[JSON.stringify(body),ref]);
   return result[0];
  });
- app.get('/api/health',()=>({ok:true,demo,...(simulation ? {simulation:true,asOf:simulation.asOf} : {})}));
+ app.get('/api/health',async (_,reply)=>{
+  try{
+   await db.query('select 1');
+   return {ok:true,demo,...(simulation ? {simulation:true,asOf:simulation.asOf} : {})};
+  }catch(error){
+   const failure=error as Error & {code?:string};
+   console.error('Database health check failed',failure.code,failure.message);
+   return reply.code(503).send({ok:false,error:'Database connection unavailable'});
+  }
+ });
  const rows = async (sql:string,args:unknown[]=[]) => (await db.query(sql,args)).rows;
  app.get<{Params:{account:string}}>('/api/reconciliation/:account',async (req,reply)=>{
   const result=await rows(`select reconciliation_report(id,${reportDay}) report from accounts where id=$1 and kind<>'system'`,[req.params.account]);

@@ -3,6 +3,7 @@ import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 import { basename, isAbsolute } from 'node:path';
 import { migrate } from './migrations.ts';
+import { postgresConfig } from './postgres-config.ts';
 export async function openDatabase(demoPath?: string, seed?: (db: PGlite) => Promise<void>) {
  const persistentSimulation = !!seed && !!demoPath && isAbsolute(demoPath) && /^\.simulation-db-[a-z0-9-]+$/.test(basename(demoPath));
  if (seed && (process.env.DATABASE_URL || (demoPath !== 'memory://' && !persistentSimulation))) {
@@ -10,7 +11,7 @@ export async function openDatabase(demoPath?: string, seed?: (db: PGlite) => Pro
  }
  if (demoPath === undefined) {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
-  const pool = new pg.Pool({connectionString:process.env.DATABASE_URL});
+  const pool = new pg.Pool({...postgresConfig(process.env.DATABASE_URL),connectionTimeoutMillis:7000});
   return {query:(sql:string,args:unknown[]=[])=>pool.query(sql,args),close:()=>pool.end()};
  }
  if (!persistentSimulation && demoPath!=='memory://'&&!/^\.demo-db(?:-[a-z0-9-]+)?$/.test(demoPath)) {

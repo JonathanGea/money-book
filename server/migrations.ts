@@ -1,6 +1,7 @@
 import {readFile,readdir} from 'node:fs/promises';
 import pg from 'pg';
 import type {PGlite} from '@electric-sql/pglite';
+import {postgresConfig} from './postgres-config.ts';
 
 const folder = new URL('../db/migrations/',import.meta.url);
 export async function migrate(client:pg.Client|PGlite){
@@ -26,7 +27,7 @@ export async function migrate(client:pg.Client|PGlite){
 }
 if(import.meta.main){
  if(!process.env.DATABASE_URL)throw new Error('DATABASE_URL is required');
- const client=new pg.Client({connectionString:process.env.DATABASE_URL});
+ const client=new pg.Client(postgresConfig(process.env.DATABASE_URL));
  await client.connect();
  try{await migrate(client);console.log('Moneybook migrations applied')}
  finally{await client.end()}
