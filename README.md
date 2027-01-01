@@ -1,38 +1,14 @@
 # Moneybook
 
-Moneybook uses Svelte, Vite, Tailwind CSS and Fastify. PostgreSQL migrations define the ledger and reporting routines. The cloud preview loads synthetic records into PGlite. Its database and the private workbook staging database are separate.
+Moneybook is a personal finance app for tracking transactions, budgets, receivables, investments, and goals. Reports use the PostgreSQL ledger and Jakarta time.
 
-## Preview workspace
+## Railway
 
-```sh
-npm ci
-npm run build
-MONEYBOOK_DEMO=1 npm start
-```
+Connect this repository to a Railway service and deploy the `main` branch. Set `DATABASE_URL` to the Moneybook PostgreSQL connection string and set `RAILPACK_NODE_VERSION=24`. Railway supplies `PORT`.
 
-Fastify serves the frontend and API on port 3000. The synthetic records persist in `.demo-db-jade/`. The app rejects demo paths outside its dedicated database naming convention. After the cloud machine sleeps, start the process again if required.
+The settings in `railway.json` run the build and launch the app. After the service is ready, open its Railway domain. Use **Accounts** and **Settings** to set up your accounts and categories, then use **Add** to record a transaction.
 
-## Editable simulation
-
-Use Node.js 24 and run these commands from the project root.
-
-```sh
-npm ci
-npm run build
-node simulation/preview.mjs simulation/preview.example.json
-```
-
-Open http://localhost:3400. This local simulation starts with fictional data and supports transaction entry, the in-app amount keypad and editing. The latest date opens the working ledger. Earlier dates show reference reports. The working ledger persists under `simulation/.simulation-db-working/`. The first start can take a moment while the database is seeded.
-
-The simulation is intended for the local computer or a private preview portal. Use the production configuration below to use PostgreSQL.
-
-## Dedicated production database
-
-Use Node 24 and a dedicated PostgreSQL or private Supabase database. With the migration owner's `DATABASE_URL`, run `npm run migrate`. The runner applies numbered migrations once in a transaction. Apply `db/bootstrap/roles.sql` as the owner if the environment supports role provisioning. Assign the no-login group roles to dedicated authenticated database identities. Use the app identity's `DATABASE_URL` for serving traffic. Treat credentials, backups and workbook archives as secrets.
-
-Set the application database connection as `DATABASE_URL`. On Railway, set `RAILPACK_NODE_VERSION=24`, use `npm ci && npm run build` for the build, `npm start` for the start command, and `/api/health` for the health check. Railway provides `PORT`. The dashboard and write endpoints accept requests without application login. Anyone who can reach the deployment can view and change records.
-
-The migrations revoke access to Moneybook relations and functions from standard public Data API roles. Check grants on the actual Supabase instance and do not expose the owner or app database identity in a browser bundle. Use a private direct PostgreSQL connection or the provider's session-mode connection for migrations. Hosted Supabase connectivity and default privileges still need confirmation in the dedicated target.
+For a new PostgreSQL database, run `npm run migrate` with the database owner's connection before starting the service. Apply `db/bootstrap/roles.sql` if using separate database roles.
 
 ## Ledger and Dot operations
 
@@ -69,7 +45,7 @@ The dated source forecast is carried over for the workbook's published horizon a
 
 ## Backup and recovery
 
-Take encrypted private PostgreSQL backups before applying a real import. Use the owner connection for `pg_dump --format=custom` and retain the backup with the matching migration version. Restore into an isolated database first. Verify account balances, source references, transaction counts and the balance of every posting before changing the live connection. Never seed demo fixtures into the restored real database.
+Take encrypted private PostgreSQL backups before applying a real import. Use the owner connection for `pg_dump --format=custom` and retain the backup with the matching migration version. Restore into an isolated database first. Verify account balances, source references, transaction counts and the balance of every posting before changing the live connection. Use a separate database for automated testing.
 
 ## Checks
 
@@ -80,7 +56,7 @@ npm test
 python3 tests/browser.py
 ```
 
-The browser checks require Playwright and Chromium. Use `MONEYBOOK_TEST_URL` to point them at a dedicated demo. The checks write synthetic transactions and generate screenshots.
+The browser checks require Playwright and Chromium. Use `MONEYBOOK_TEST_URL` to point the browser checks at an isolated test server. The checks write test transactions and generate screenshots.
 
 ### Receipt split and portfolio accounting
 

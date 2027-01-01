@@ -342,7 +342,7 @@
  }
  async function api(path:string,body?:any){
   if(snapshotReadOnly&&body!==undefined&&!['goals/plan/compare','goals/plan/what-if'].includes(path)){
-   throw Error('Simulasi hanya dapat dibaca. Perubahan tidak disimpan.');
+   throw Error('Pilih tanggal terbaru untuk menyimpan perubahan.');
   }
   const headers=new Headers();
   if(cutoff)headers.set('X-Moneybook-As-Of',cutoff);
@@ -590,7 +590,7 @@
    {#if snapshotDates.length}
     <div class="snapshot-bar">
      <label>As of
-      <select aria-label="Simulation as of" value={state.today} onchange={e=>switchCutoff(e.currentTarget.value)}>
+      <select aria-label="As of" value={state.today} onchange={e=>switchCutoff(e.currentTarget.value)}>
        {#each snapshotDates as day}<option value={day}>{dateText(day)}</option>{/each}
       </select>
      </label>
@@ -756,7 +756,7 @@
        <div><span>Year end with optional items</span><strong>{whole(exact(dashForecast.plus.running))}</strong></div></div>
       <LineChart title="Projected daily cash balances compared with the current balance" lines={dashForecast.lines} pointLabel={(x)=>forecastDate(x,state.today)} start={0} end={dashForecast.max} labels={dashForecast.labels} />
       <div class="line-legend"><span><i></i>Baseline</span><span><i class="dashed"></i>With optional items</span></div>
-     {:else if state.snapshot}<p class="panel-empty">Pilih tanggal simulasi lebih awal untuk melihat proyeksi.</p>
+     {:else if state.snapshot}<p class="panel-empty">Pilih tanggal lebih awal untuk melihat proyeksi.</p>
      {:else}<p class="panel-empty">Tambahkan tagihan atau pemasukan terjadwal untuk mulai membuat proyeksi.</p>{/if}
     </section>
     <section class="panel recent-report"><div class="panel-head"><div><div class="section-kicker">Ledger activity</div><h2>Recent transactions</h2></div><button class="link" onclick={showAllActivity}>All activity →</button></div>{@render activity(tx.slice(0,4))}</section>
@@ -1001,7 +1001,7 @@
          <div class="activity"><div class="transname"><b>{dateText(point.day)}</b><small>Change {money(exact(point.delta))}</small></div><b>{money(exact(point.running))}</b></div>
         {/each}
        </details>
-      {:else if state.snapshot}<NataState kind="schedule" title="No remaining projections" message="Gunakan tanggal simulasi sebelumnya untuk membandingkan proyeksi."/>
+      {:else if state.snapshot}<NataState kind="schedule" title="No remaining projections" message="Pilih tanggal lebih awal untuk membandingkan proyeksi."/>
       {:else}<NataState kind="schedule" title="No upcoming schedules" message="Belum ada jadwal tersisa hingga akhir tahun." label="Add schedule" action={()=>open('Forecast item')}/>{/if}
      {:else}
       {#each (state.generatedForecast??[]).filter((r:any)=>r.day.slice(0,4)<=forecastYear).slice(0,120) as row}

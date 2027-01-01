@@ -19,7 +19,7 @@ with sync_playwright() as pw:
  ctx=b.new_context()
  dashboard=ctx.new_page()
  dashboard.goto(origin,timeout=150000)
- expect(dashboard.get_by_label('Simulation as of')).to_be_visible()
+ expect(dashboard.get_by_label('As of')).to_be_visible()
  expect(dashboard.get_by_label('Access token')).to_have_count(0)
  assert ctx.request.get(origin+'/login').status==404
  assert not ctx.cookies()
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
    p.screenshot(path=out/f'{w}-{name}.png',animations='disabled')
   def contains(value):expect(p.locator('.route-content')).to_contain_text(money(value))
   def date_to(date):
-   picker=p.get_by_label('Simulation as of')
+   picker=p.get_by_label('As of')
    if picker.input_value()!=date:
     with p.expect_navigation(wait_until='domcontentloaded'):
      picker.select_option(date)
@@ -159,7 +159,7 @@ with sync_playwright() as pw:
   snap('actual')
   expect(button('Add schedule')).to_have_count(0)
   p.reload()
-  expect(p.get_by_label('Simulation as of')).to_have_value(dates[-1])
+  expect(p.get_by_label('As of')).to_have_value(dates[-1])
   go('Transactions')
   expect(p.locator('.ledger-row')).to_have_count(50)
   click(button('Next'))

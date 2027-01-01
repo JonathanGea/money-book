@@ -27,7 +27,7 @@ export async function makeApp(demoPath?: string, simulation?: SimulationOptions)
   reply.header('Cache-Control','no-store').header('X-Content-Type-Options','nosniff');
   if (simulation && !simulation.writable && req.method!=='GET' && req.method!=='HEAD' &&
       !['/api/goals/plan/what-if','/api/goals/plan/compare'].includes(req.url)) {
-   return reply.code(403).send({error:'This simulation is a read-only dated snapshot'});
+   return reply.code(403).send({error:'Select the latest date to save changes'});
   }
  });
  app.addContentTypeParser(['image/jpeg','image/png'],{parseAs:'buffer',bodyLimit:OCR_LIMIT},(_,body,done)=>done(null,body));

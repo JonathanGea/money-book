@@ -1,9 +1,9 @@
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
-import json,sys
+import json,os,sys
 out=Path('artifacts/guide')
 out.mkdir(exist_ok=True,parents=True)
-origin='http://127.0.0.1:3000/'
+origin=os.environ.get('MONEYBOOK_TEST_URL','http://127.0.0.1:3000').rstrip('/')+'/'
 index=json.load(open('MONEYBOOK-METRICS.json'))
 routes={r['name'] for r in index['routes']}
 assert len(routes)==16 and len(index['metrics'])==41
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
    s.press('Space')
    expect(ex).to_be_hidden()
   body=p.locator('.topics').text_content()
-  assert all(x in body for x in ['409','PGlite','MCP','Supabase','FDLY']) and 'mermaid' not in body.lower()
+  assert all(x in body for x in ['409','WIB','FDLY']) and 'mermaid' not in body.lower()
   print(w,'23 topics',flows,'flows, reduced motion',reduce)
   for name in sorted(routes-{'Guide'}) if w==390 else ['Monthly Budget']:
    sel.select_option(name)

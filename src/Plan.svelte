@@ -152,7 +152,7 @@
          <label>{label}<input disabled={busy} type={key==='due'?'date':'text'} value={overrides[g.goal]?.[key]??''} placeholder={String(g[key]??'Default')} oninput={e=>{scenario=null;overrides[g.goal]={...overrides[g.goal],[key]:e.currentTarget.value}}}/></label>
         {/each}
        {/each}
-       <p class="wide">Target sudah nominal. Pilihan Optional income ikut disimulasikan.</p>
+       <p class="wide">Target sudah nominal. Perhitungan mengikuti pilihan Optional income.</p>
        <button class="primary wide" disabled={busy}>Run what-if</button>
       </form>
      </details>

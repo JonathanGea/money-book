@@ -80,7 +80,7 @@ export const topics = [
  topic('Forecast','calendar','Savings plan & THR',
  'Bandingkan Base estimate dan Scenario estimate. Surplus dibatasi arus bersih dan saldo terendah sepanjang siklus setelah Cash floor, minimal nol.',
  'Gaji Rp5 juta tanggal 25 Januari dan tagihan Rp1,5 juta tanggal 26 menyisakan Rp3,5 juta. Dua tujuan Rp3 juta dan Rp2 juta jatuh tempo 31 Januari. Dengan kas awal dan batas minimum nol, THR Rp2 juta tanggal 27 masih menyisakan gap Rp1,5 juta karena saldo tanggal 26 sempat turun.',
- 'Gunakan Optional income di Forecast atau Savings Goals. Jika THR cair tanggal 26, gap tertutup karena arus dihitung per hari. Dengan kas awal Rp2 juta, THR tanggal 27 juga menutup gap. THR tanggal 2 Februari terlambat. Siklus berjalan dari hari gaji hingga sebelum gaji berikutnya atau akhir proyeksi. Angka Priority terkecil didahulukan, lalu tenggat. Di Optional income, pilih jadwal yang sudah ada di Forecast lalu ubah tanggal atau nominal untuk simulasi. Penerimaan tertaut dan yang perlu ditinjau dikecualikan. Skenario tidak menambah siklus gaji atau memindahkan kas.',
+ 'Gunakan Optional income di Forecast atau Savings Goals. Jika THR cair tanggal 26, gap tertutup karena arus dihitung per hari. Dengan kas awal Rp2 juta, THR tanggal 27 juga menutup gap. THR tanggal 2 Februari terlambat. Siklus berjalan dari hari gaji hingga sebelum gaji berikutnya atau akhir proyeksi. Angka Priority terkecil didahulukan, lalu tenggat. Di Optional income, pilih jadwal yang sudah ada di Forecast lalu ubah tanggal atau nominal untuk membandingkan proyeksi. Penerimaan tertaut dan yang perlu ditinjau dikecualikan. Skenario tidak menambah siklus gaji atau memindahkan kas.',
  [['Base Rp3,5 juta','Kebutuhan Rp5 juta','Gap Rp1,5 juta'],['THR 26 Januari','Saldo minimum cukup','Gap Rp0']]),
  topic('Savings Circle','circle','Claims at risk',
  'Conservative Net Worth menjumlah kas, kelebihan saldo kartu, nilai investasi diketahui dan hasil jual pending, lalu mengurangi kewajiban. Nominal net worth menambahkan klaim berisiko.',
@@ -104,8 +104,8 @@ export const topics = [
  'Buka More untuk menemukan halaman di luar pintasan utama. Kelompok Workspace, Planning dan Management mengikuti daftar menu aplikasi.',
  'Pilih More lalu Savings Goals untuk memeriksa dana rumah. Di desktop gunakan sidebar.',
  'Home membuka Overview, Activity membuka Transactions dan Insights membuka Dashboard. Navigasi hanya memilih laporan. Tanggal dan saldo mengikuti aturan halaman tujuan.'),
- topic('Guide','book','Data & access',
- 'Gunakan pencarian Guide untuk menemukan arti angka dan contoh sintetis. Moneybook Sheet asli tetap menjadi acuan pencatatan aktual.',
- 'Cari “THR” untuk melihat dampak tanggal bonus. Semua contoh dalam panduan memakai data ilustrasi.',
- 'Preview memakai PGlite sintetis. Versi Railway memakai PostgreSQL. Sinkronisasi langsung Google Sheets belum tersedia. Impor workbook JSON memerlukan pemeriksaan terpisah oleh pengelola. Voice dan MCP masih rencana. Partial berarti sebagian nilai diketahui. Provisional memerlukan pemeriksaan. Unknown menandai data yang belum tersedia. Tanggal laporan memakai WIB dan tampilan rupiah biasanya hingga dua desimal.')
+ topic('Guide','book','Reading reports',
+ 'Cari nama halaman atau angka untuk melihat cara Moneybook menyusun laporan dari transaksi yang tercatat.',
+ 'Cari “THR” untuk melihat cara membaca pengaruh tanggal bonus pada proyeksi.',
+ 'Waktu laporan mengikuti WIB. Tampilan rupiah biasanya memakai hingga dua desimal. Partial berarti sebagian nilai diketahui. Provisional berarti angka masih perlu diperiksa. Unknown menandai data yang belum tersedia.')
 ];
