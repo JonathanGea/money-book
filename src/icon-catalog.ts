@@ -21,7 +21,19 @@ export function categoryIcon(category?:{name?:string,icon_key?:string,parent?:st
  if(category?.icon_key&&permitsIcon('category',category.icon_key))return category.icon_key;
  const name=category?.name??'';
  if(/coffee|kopi/i.test(name))return 'coffee';
- if(/meals|food|beverage|restaurant|makan/i.test(name))return 'meal';
+ // Automatic glyphs are display-only. Persisted picker keys use the database allowlist.
+ if(/family|keluarga/i.test(name))return 'family';
+ if(/fashion|clothing|pakaian/i.test(name))return 'shirt';
+ if(/party|pesta/i.test(name))return 'party';
+ if(/^(beverages?|drinks?|minuman)$/i.test(name.trim()))return 'glass';
+ if(/bank interest|bunga bank/i.test(name))return 'bank';
+ if(/electricity|utilities/i.test(name))return 'utility';
+ if(/education|learning/i.test(name))return 'book';
+ if(/salary|bonus|payroll/i.test(name))return 'briefcase';
+ if(/income|earnings/i.test(name))return 'cash';
+ if(/lifestyle|personal care/i.test(name))return 'heart';
+ if(/shopping/i.test(name))return 'shopping';
+ if(/meals|food|beverage|restaurant|makan|snacks/i.test(name))return 'meal';
  if(/grocer|supermarket/i.test(name))return 'cart';
  if(/travel|trip|holiday/i.test(name))return 'airplane';
  if(/house|housing|rent|home/i.test(name))return 'home';

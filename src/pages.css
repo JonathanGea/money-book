@@ -1,3 +1,12 @@
+/* Shared rhythm for ledger, identity and plan lists. */
+:root{
+ --row-height:60px;
+ --row-pad:10px;
+ --row-icon:38px;
+ --row-title:600 15px/1.3 var(--font-body);
+ --row-number:700 15px/1.3 var(--font-body);
+ --row-caption:12.5px;
+}
 /* Pocket workspace. The reading column and the action column adapt independently. */
 .route-content {font-variant-numeric:tabular-nums}
 .route-content:not(.dashboard-page,.overview-page,.journal-page){max-width:1220px}
@@ -9,17 +18,18 @@
 .route-content .sub,.route-content .panel-head p{font-size:13px;line-height:1.55}
 .route-content .panel{min-width:0}
 .route-content :is(.transname,.positions,.plan-summary,.claim,.panel-head,.budget-row,.outlook,.balance-strip,.portfolio-value){overflow-wrap:anywhere}
-.route-content .activity{gap:10px;min-height:62px}
-.route-content .activity b{font-weight:690}
+.route-content .activity{gap:10px;min-height:var(--row-height)}
+.route-content .activity .transname b,.account-name strong,.claim .person-name strong,.budget-row-top strong{font:var(--row-title)}
+.route-content .activity>b,.account-main b,.claim summary .claim-amount,.budget-row-top b{font:var(--row-number);font-variant-numeric:tabular-nums}
 .route-content .activity>b{white-space:normal;overflow-wrap:anywhere;text-align:right;max-width:48%}
-.route-content .activity .transname small{line-height:1.4;font-size:13px}
+.route-content .activity .transname small{line-height:1.4;font-size:var(--row-caption);font-weight:400}
 .route-content .positions div{font-size:14px;min-height:42px;align-items:center}
 .route-content .positions dd{white-space:normal;text-align:right}
 .route-content .identity-icon,.more-sheet-links button>svg:first-child,.more-directory button>svg:first-child{
  background:var(--brand-soft);color:var(--brand-deep);border-radius:12px;width:36px;height:36px;flex:0 0 36px
 }
 .more-sheet-links button>svg:first-child,.more-directory button>svg:first-child{padding:7px}
-.more-sheet-links button,.more-directory button{grid-template-columns:36px 1fr 18px;gap:12px;font-weight:660;font-size:15px;color:var(--ink);min-height:54px}
+.more-sheet-links button,.more-directory button{grid-template-columns:36px 1fr 18px;gap:12px;font:var(--row-title);color:var(--ink);min-height:var(--row-height)}
 .more-sheet-links button:last-child{border-bottom:none}
 .more-sheet-links button>svg:last-child{color:var(--muted)}
 .more-sheet-body .panel-head{margin-bottom:0}
@@ -27,7 +37,7 @@
 .more-sheet-body .quiet,.editor-header .close,.edit-action,.mobile-settings{display:grid;place-items:center;color:var(--brand-deep);min-height:44px;min-width:44px;border-radius:12px}
 .edit-action{flex:none;background:transparent;margin-right:-6px}
 button svg{flex:none}
-.row-group{display:flex;align-items:center;gap:12px;margin:18px 0 2px;color:var(--muted);font:660 13px/1.5 var(--font-body)}
+.row-group{display:flex;align-items:center;gap:12px;margin:14px 0 2px;color:var(--muted);font:660 13px/1.5 var(--font-body)}
 .row-group::after{content:'';height:1px;background:var(--line);flex:1}
 .button-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(hover:hover){
@@ -58,7 +68,7 @@ button svg{flex:none}
 .account-main{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;text-align:left;padding:6px 0}
 .account-main b{margin-left:auto;max-width:100%;overflow-wrap:anywhere}
 .account-name{flex:1 1 115px;overflow-wrap:anywhere;min-width:0}
-.account-name strong,.account-main b{font-size:15px;font-weight:680}
+.account-main b{white-space:nowrap}
 .account-name small,.card-info,.slot-note{display:block;font-size:12px;color:var(--muted)}
 .card-info{grid-column:1/-1;padding:0 0 5px 46px;overflow-wrap:anywhere}
 .row-group+.activity,.row-group+.budget-row{border-top:none}
@@ -84,7 +94,7 @@ button svg{flex:none}
 .plan-summary h2{font-size:23px;font-weight:740;letter-spacing:-.04em}
 .plan-summary p{font-size:14px;line-height:1.5;margin-top:4px}
 .plans-list .plan .activity{padding:14px 0}
-.plans-list .activity .transname b{font-size:17px}
+
 .plan-figures,.plan-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
 .plan-figures{font-weight:720;font-size:16px;margin:6px 0 10px}
 .plan-figures small,.plan-foot{color:var(--muted);font-size:13px;font-weight:520}
@@ -99,7 +109,7 @@ button svg{flex:none}
 .routine-categories .budget-row{min-height:76px}
 .routine-categories .budget-row-top strong{font-size:15px}
 .budget-row{grid-template-columns:36px minmax(0,1fr)}
-.budget-row-top b{font-weight:660}
+
 .budget-row-content{min-width:0}
 .budget-meter{margin-top:6px}
 .budget-meter i{height:12px;top:-3px}
@@ -192,7 +202,7 @@ summary::-webkit-details-marker{display:none}
 .overview-top .overview-pace .hero-nata{max-width:112px;--nata-height:110px}
 .overview-page .home-priorities .panel-head,.overview-page .clean-recent .panel-head{margin-bottom:2px}
 .overview-position strong{font-variant-numeric:tabular-nums}
-.overview-page .activity-preview,.dashboard-page .activity-preview{padding:9px 0}
+.overview-page .activity-preview,.dashboard-page .activity-preview{padding:var(--row-pad) 0}
 .activity-preview .inflow{color:var(--success)}
 .home-highlights:empty{display:none}
 .home-alert{padding:6px 12px}
@@ -312,7 +322,7 @@ summary::-webkit-details-marker{display:none}
  .portfolio-value strong{font-size:24px}
  .plan-summary{--nata-height:88px}
  .account-list .activity{gap:0 6px}
- .account-name strong,.account-main b{font-size:14px}
+
  .guide p,.guide .link{margin-left:0}
  .guide summary{font-size:15px}
  .receipt-form{padding:0;border:none}

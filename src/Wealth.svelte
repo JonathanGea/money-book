@@ -227,7 +227,10 @@
  header,.slice,.history,dl div{justify-content:space-between}
  header{margin-bottom:10px;flex-wrap:wrap}
  details{border-top:1px solid var(--line)}
- summary{cursor:pointer;list-style:none;padding:16px 0;flex-wrap:wrap;min-height:54px;font-size:14px}
+ summary{cursor:pointer;list-style:none;padding:var(--row-pad) 0;flex-wrap:wrap;min-height:var(--row-height);font:var(--row-title)}
+ summary b{font:var(--row-title)}
+ summary span:last-of-type b{font:var(--row-number);font-variant-numeric:tabular-nums}
+ summary small{font-size:var(--row-caption);font-weight:400}
  summary::-webkit-details-marker{display:none}
  summary:after{content:'View details';font-size:12px;color:var(--brand);font-weight:650}
  details[open]>summary:after{content:'Hide details'}
@@ -248,7 +251,7 @@
  .inside :global(.chart-bleed){margin:0;width:100%}
  progress{order:5;width:100%;height:6px}
  @media(min-width:960px){.wealth-core{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px}nav,.summary{grid-column:1/-1}.summary{grid-template-columns:1fr 1fr;align-items:center}.summary dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}.summary dl div{display:grid;gap:2px}.summary dd{text-align:left}}
- @media(max-width:600px){.book{padding:14px}.summary dl div{padding:4px 0}nav button{padding:0 5px;font-size:12px;flex:auto}.wealth-core{gap:12px}.slice{font-size:13px}.glyph{width:29px;height:32px}}
+ @media(max-width:600px){.book{padding:14px}.summary dl div{padding:4px 0}nav button{padding:0 5px;font-size:12px;flex:auto}.wealth-core{gap:12px}.slice{font-size:13px}.glyph{flex:none}}
  @media(max-width:600px){
   .holding-summary{row-gap:4px}
   .holding-summary:after{flex-basis:100%;text-align:right}

@@ -144,6 +144,15 @@
   window.scrollTo({top:0,behavior:'instant'});
   document.querySelector<HTMLElement>('.ledger-feed')?.focus({preventScroll:true});
  }
+ function groupDays(rows:typeof tx){
+  const days=new Map<string,typeof tx>();
+  for(const row of rows){
+   const group=days.get(row.day);
+   if(group)group.push(row);
+   else days.set(row.day,[row]);
+  }
+  return [...days];
+ }
  function journalRow(t:any,data:any){
   const credit=data.accounts.find((a:any)=>a.id===t.credit);
   const debit=data.accounts.find((a:any)=>a.id===t.debit);
@@ -842,24 +851,18 @@
      {:else if activityError}<NataState kind="error" message={activityError} label="Retry transactions" action={()=>list(true)}/>
      {:else}
       <div class="ledger-rows">
-       {#each tx as t,i (t.id)}
-        {@const row=journalRow(t,state)}
-        {@const selected=selectedTransactionId===String(t.id)}
-        {#if !i||tx[i-1].day!==t.day}
-         <h2 class="ledger-day"><time datetime={t.day}>{activityDay.format(new Date(t.day+'T00:00Z'))}</time></h2>
-        {/if}
-        <button class="ledger-row" aria-expanded={selected} aria-labelledby={'row-'+t.id} aria-describedby={'meta-'+t.id+' amount-'+t.id} onclick={()=>toggleTransaction(String(t.id))}>
-         <span class="ledger-symbol" data-symbol={row.icon}><Icon name={row.icon} size={21}/></span>
-         <span class="ledger-description">
-          <span class="transaction-title" id={'row-'+t.id}>{row.title}</span>
-          <span class="ledger-meta" id={'meta-'+t.id}>
-           <span>{row.category}</span>{#if row.account}<span class="ledger-account">{row.account}</span>{/if}
-           {#if ['split','receipt'].includes(t.details?.action)}<span class="recoverable">{money(t.details.recoverable)} recoverable</span>{/if}
-          </span>
-         </span>
-         <span class={["ledger-value",{inflow:row.inflow}]} id={'amount-'+t.id}>{row.display}</span>
-        </button>
-        {#if selected}{@render transactionDetail('inline-detail')}{/if}
+       {#each groupDays(tx) as [day,entries] (day)}
+        <div class="ledger-group">
+         <h2 class="ledger-day"><time datetime={day}>{activityDay.format(new Date(day+'T00:00Z'))}</time></h2>
+         {#each entries as t (t.id)}
+          {@const row=journalRow(t,state)}
+          {@const selected=selectedTransactionId===String(t.id)}
+          <button class="ledger-row" aria-expanded={selected} aria-labelledby={'row-'+t.id} aria-describedby={'meta-'+t.id+' amount-'+t.id} onclick={()=>toggleTransaction(String(t.id))}>
+           {@render ledgerLine(t,row)}
+          </button>
+          {#if selected}{@render transactionDetail('inline-detail')}{/if}
+         {/each}
+        </div>
        {:else}
         {#if Object.values(appliedFilters).some(Boolean)}
          <NataState kind="filtered" title="No transactions found" message="Coba kata kunci atau periode lain." label="Reset filters" action={()=>filters.reset()}/>
@@ -1074,10 +1077,13 @@
   <div class="mobile-dock">
    <nav class="bottom-nav" aria-label="Mobile navigation">
     {#each [['Overview','Home','home'],['Transactions','Activity','transactions'],['Dashboard','Insights','reports'],['More','More','more']] as [route,title,icon]}
+     {#if route==='Dashboard'&&!snapshotReadOnly}
+      <button class="dock-add" aria-label="Quick add" onclick={()=>open('Transaction')}><span><Icon name="add" size={22}/></span>Add</button>
+     {/if}
      <button aria-current={page===route?'page':route==='More'&&!directMobileRoutes.includes(page)?'location':undefined} aria-expanded={route==='More'?moreOpen:undefined} onclick={()=>route==='More'?openMore():go(route)} aria-haspopup={route==='More'?'dialog':undefined}><span><Icon name={icon} size={22}/></span>{title}</button>
     {/each}
    </nav>
-   {#if !snapshotReadOnly}<button class="dock-add" aria-label="Quick add" onclick={()=>open('Transaction')}><Icon name="add" size={24}/><span>Add</span></button>{/if}
+
   </div>
  {/if}
 </div>
@@ -1149,13 +1155,21 @@
       </div>
      </section>
 {/snippet}
+{#snippet ledgerLine(t:any,row:ReturnType<typeof journalRow>,preview=false,hidden=false)}
+ <span class="ledger-symbol" data-symbol={row.icon}><Icon name={row.icon} size={21}/></span>
+ <span class="ledger-description">
+  <span class="transaction-title" id={preview?undefined:'row-'+t.id}>{row.title}</span>
+  <span class="ledger-meta" id={preview?undefined:'meta-'+t.id}>
+   <span>{preview?dateText(t.day)+' · ':''}{row.category}</span>{#if !preview&&row.account}<span class="ledger-account">{row.account}</span>{/if}
+   {#if ['split','receipt'].includes(t.details?.action)}<span class="recoverable">{displayMoney(t.details.recoverable,hidden)} recoverable</span>{/if}
+  </span>
+ </span>
+ <span class={["ledger-value",{inflow:row.inflow}]} id={preview?undefined:'amount-'+t.id}>{hidden?amountMask:row.display}</span>
+{/snippet}
 {#snippet activity(items:any[],hidden=false)}
  {#each items as t}
   {@const row=journalRow(t,state)}
-  <div class="activity activity-preview"><span class="ledger-symbol" data-symbol={row.icon}><Icon name={row.icon} size={20}/></span>
-   <div class="transname"><b>{row.title}</b><small>{dateText(t.day)} · {row.category}{['split','receipt'].includes(t.details?.action)?' · '+displayMoney(t.details.recoverable,hidden)+' recoverable':''}</small></div>
-   <b class={row.inflow?'inflow':''}>{hidden?amountMask:row.display}</b>
-  </div>
+  <div class="activity activity-preview">{@render ledgerLine(t,row,true,hidden)}</div>
  {:else} {#if activityLoading}<NataState kind="loading" title="Loading activity…"/>
   {:else if activityError}<NataState kind="error" message={activityError} label="Retry transactions" action={()=>list()}/>
   {:else}<button class="link" onclick={()=>state.accounts.length?open('Transaction'):go('Accounts')}>{state.accounts.length?'Record first transaction':'Set up account'} →</button>{/if}{/each}

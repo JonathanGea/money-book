@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {makeApp} from '../server/app.ts';
-import {accountIcon,planIcon} from '../src/icon-catalog.ts';
+import {accountIcon,planIcon,categoryIcon} from '../src/icon-catalog.ts';
 
 test('account, asset and plan icon persistence is separate from identities and balances',async()=>{
  const app=await makeApp('memory://');
@@ -37,4 +37,13 @@ test('account, asset and plan icon persistence is separate from identities and b
   assert.equal(accountIcon({kind:'bank',icon_key:'stock'}),'bank');
   assert.equal(planIcon({kind:'event',icon_key:'absent'}),'calendar');
  }finally{await app.close()}
+});
+
+test('semantic category defaults respect custom icons and parent fallback',()=>{
+ for(const [name,key] of Object.entries({'Family Support':'family',Fashion:'shirt',Party:'party',Beverages:'glass',Coffee:'coffee','Food & Beverage':'meal'})){
+  assert.equal(categoryIcon({name}),key);
+  assert.equal(categoryIcon({name,icon_key:'star'}),'star');
+ }
+ assert.equal(categoryIcon({name:'Other'},{name:'Fashion'}),'shirt');
+ assert.equal(categoryIcon({name:'Other'}),'category');
 });
