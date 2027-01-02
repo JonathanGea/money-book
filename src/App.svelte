@@ -618,7 +618,7 @@
      </label>
     </div>
    {/if}
-   <div class="title-row report-title"><div class:amount-title={amountScope}>
+   <div class="title-row report-title"><div class={amountScope?'amount-title':undefined}>
     <h1>{page}</h1>
     {#if amountScope}<AmountVisibility hidden={hiddenAmounts[amountScope]} toggle={()=>toggleAmounts(amountScope!)}/>{/if}
    </div>
