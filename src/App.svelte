@@ -17,6 +17,7 @@
  import NataState from './NataState.svelte';
  import PocketArt from './PocketArt.svelte';
  import Choice from './Choice.svelte';
+ import AmountVisibility from './AmountVisibility.svelte';
  import AmountKeypad from './AmountKeypad.svelte';
  import ActivityFilters from './ActivityFilters.svelte';
  import PocketMark from './PocketMark.svelte';
@@ -61,6 +62,25 @@
  const spend=['expense','fee','tax','refund','reimbursement'];
  let page='Overview', state:any, tx:any[] = [], month='', error='', formError='', saving=false, dialog:HTMLDialogElement, editing:any, entry:any={}, form='', offset=0, more=false, extra=false;
  let categoryQuery='', breakdown=false, selectedAccount='', accountSheet:HTMLDialogElement;
+ const amountScopes=['Overview','Accounts','Wealth'] as const;
+ type AmountScope=(typeof amountScopes)[number];
+ const amountMask='Rp ••••••';
+ const amountKey=(scope:AmountScope)=>'moneybook.hideAmounts.'+scope;
+ let hiddenAmounts=Object.fromEntries(amountScopes.map(scope=>[scope,localStorage.getItem(amountKey(scope))==='1']));
+ function toggleAmounts(scope:AmountScope){
+  const hidden=!hiddenAmounts[scope];
+  hiddenAmounts={...hiddenAmounts,[scope]:hidden};
+  localStorage.setItem(amountKey(scope),hidden?'1':'0');
+ }
+ function displayMoney(value:unknown,hidden:boolean){
+  return value==null?'Unknown':hidden?amountMask:money(value);
+ }
+ $: amountScope=amountScopes.find(scope=>scope===page);
+ $: homeMoney=(value:unknown)=>displayMoney(value,hiddenAmounts.Overview);
+ $: accountMoney=(value:unknown)=>displayMoney(value,hiddenAmounts.Accounts);
+ $: wealthMoney=(value:unknown)=>displayMoney(value,hiddenAmounts.Wealth);
+ $: maskedAccountEdit=form==='Account'&&entry.kind==='credit'&&entry.credit_limit!=null&&!!editing&&!!amountScope&&hiddenAmounts[amountScope];
+
  const checkable=(a:any)=>['cash','bank','wallet','credit','investment'].includes(a.kind);
  async function accountDetail(id:string){
   selectedAccount=id;
@@ -522,7 +542,9 @@
 
  }
  async function save(e:SubmitEvent){
-  e.preventDefault();saving=true;formError='';
+  e.preventDefault();
+  if(maskedAccountEdit)return;
+  saving=true;formError='';
   const routes:Record<string,string>={Transaction:'transactions',Receivable:'receivables','Collection schedule':'receivables/schedule','Budget version':'budgets',Plan:'plans',Category:'categories','Setting version':'settings','Year schedule':'year-schedules','Annual cap':'annual-caps','Savings Circle slot':'arisan-slots',Account:'accounts','Opening balance':'openings','Market valuation':'valuations','Balance snapshot':'snapshots','Forecast item':'forecast'};
   try{
    const payload={...entry};
@@ -596,8 +618,9 @@
      </label>
     </div>
    {/if}
-   <div class="title-row report-title"><div>
+   <div class="title-row report-title"><div class:amount-title={amountScope}>
     <h1>{page}</h1>
+    {#if amountScope}<AmountVisibility hidden={hiddenAmounts[amountScope]} toggle={()=>toggleAmounts(amountScope!)}/>{/if}
    </div>
     {#if ['Overview','Dashboard','Monthly Budget'].includes(page)}
      <div class="period-control period-nav" role="group" aria-label="Reporting period"><button type="button" class="period-step" aria-label="Previous month" onclick={()=>shiftMonth(-1)}><Icon name="previous" size={16}/></button>
@@ -617,18 +640,18 @@
     <div class="home-layout"><div class="overview-top">
     <section class="overview-pace pocket-hero">
      <div class="pocket-hero-copy"><h2>Spendable Cash</h2>
-      <div class="safe">{money(liquidity.spendable)}</div>
+      <div class="safe">{homeMoney(liquidity.spendable)}</div>
       <p class="sub">{liquidity.provisional?'Provisional · ':''}{liquidity.horizon?'Through '+dateText(liquidity.horizon):'Set a cash horizon'}</p>
      </div>
      <div class="hero-nata"><PocketArt pose={!state.accounts.length?'empty':Number(liquidity.shortfall)>0?'worry':'ledger'} eager/></div>
     </section>
     <section class="overview-balance cash-summary">
      <div class="balance-heading"><span>As of {dateText(state.today)}</span><button class="link" onclick={()=>go('Accounts')}>Accounts →</button></div>
-     <button class="cash-line" onclick={()=>go('Savings Goals')}><span>Protected Funds{funds.provisional?' · Partial':''}</span><b>{funds.currentValue==null?'Unknown':money(funds.currentValue)}</b></button>
-     <button class="cash-line" onclick={()=>go('Wealth')}><span>Conservative Net Worth{worth.provisional?' · Partial':''}</span><b>{money(worth.conservative)}</b></button>
-     <div class="cash-line"><span>Safe to Spend{liquidity.provisional?' · Provisional':''}</span><b>{liquidity.safeToSpend==null?'Unknown':money(liquidity.safeToSpend)}</b></div>
-     {#if Number(liquidity.shortfall)>0}<p class="valuation-warning">Cash shortfall · {money(liquidity.shortfall)}</p>{/if}
-     {#if +worth.atRisk>0}<div class="cash-line risk"><span>Claims at risk</span><b>{money(worth.atRisk)}</b></div>{/if}
+     <button class="cash-line" onclick={()=>go('Savings Goals')}><span>Protected Funds{funds.provisional?' · Partial':''}</span><b>{funds.currentValue==null?'Unknown':homeMoney(funds.currentValue)}</b></button>
+     <button class="cash-line" onclick={()=>go('Wealth')}><span>Conservative Net Worth{worth.provisional?' · Partial':''}</span><b>{homeMoney(worth.conservative)}</b></button>
+     <div class="cash-line"><span>Safe to Spend{liquidity.provisional?' · Provisional':''}</span><b>{liquidity.safeToSpend==null?'Unknown':homeMoney(liquidity.safeToSpend)}</b></div>
+     {#if Number(liquidity.shortfall)>0}<p class="valuation-warning">Cash shortfall · {homeMoney(liquidity.shortfall)}</p>{/if}
+     {#if +worth.atRisk>0}<div class="cash-line risk"><span>Claims at risk</span><b>{homeMoney(worth.atRisk)}</b></div>{/if}
      <button class="link reveal" aria-expanded={breakdown} aria-controls="cash-breakdown" onclick={()=>breakdown=!breakdown}>{breakdown?'Hide':'View'} breakdown</button>
      <div id="cash-breakdown" class="fold" inert={!breakdown} aria-hidden={!breakdown}><div>
       <form class="horizon" onsubmit={e=>{e.preventDefault();updateHorizon()}}>
@@ -639,15 +662,15 @@
       {#if horizonError}<NataState kind="error" message={horizonError} label="Retry calculation" action={updateHorizon}/>{/if}
       {#if !liquidity.horizon}<p class="sub">Pilih tanggal atau atur jadwal gaji untuk menghitung cadangan tagihan.</p>{/if}
       {#each [['Liquid cash',liquidity.liquid],['Earmarked cash',liquidity.earmarkedLiquid],['Required reserve',liquidity.requiredReserve],['Card debt',exact(-debt)],['Net cash',exact(cash+debt)],['Nominal net worth',worth.nominal]] as [label,value]}
-       <div class="cash-line"><span>{label}</span><b>{money(value)}</b></div>
+       <div class="cash-line"><span>{label}</span><b>{homeMoney(value)}</b></div>
       {/each}
-      {#each liquidity.obligations as bill}<p class="sub">{bill.day} · {bill.title} · {money(bill.amount)}{bill.estimated?' · Estimated':''}</p>{/each}
+      {#each liquidity.obligations as bill}<p class="sub">{bill.day} · {bill.title} · {homeMoney(bill.amount)}{bill.estimated?' · Estimated':''}</p>{/each}
       <button class="link" onclick={()=>go('Savings Circle')}>Review claims →</button>
      </div></div>
     </section>
     <section class="panel pinned-budget home-priorities" aria-label="Pinned budgets">
      <div class="panel-head"><h2>Pinned budgets</h2><button class="link" onclick={()=>go('Monthly Budget')}>Monthly budget <Icon name="next" size={16}/></button></div>
-     {#each pinned as item}{@render budgetRow(item,true)}
+     {#each pinned as item}{@render budgetRow(item,true,hiddenAmounts.Overview)}
      {:else}<p class="sub">Belum ada anggaran Coffee atau Meals.</p>{/each}
     </section>
     </div>
@@ -655,22 +678,22 @@
     {#if urgent[0]}
      <button class="home-alert" onclick={()=>drillCategory(urgent[0].category)}><PocketArt pose="worry"/><span><strong>{urgent[0].name} · {budgetStatus(urgent[0],state)}</strong><small>Review budget</small></span><Icon name="next" size={18}/></button>
     {:else if nextBills[0]}
-     <button class="home-alert next-charge" onclick={()=>go('Forecast')}><PocketArt pose="calendar"/><span><strong>{nextBills[0].title}</strong><small>Due {dateText(nextBills[0].day)}</small></span><strong>{money(exact(-amount(nextBills[0].amount)))}</strong></button>
+     <button class="home-alert next-charge" onclick={()=>go('Forecast')}><PocketArt pose="calendar"/><span><strong>{nextBills[0].title}</strong><small>Due {dateText(nextBills[0].day)}</small></span><strong>{homeMoney(exact(-amount(nextBills[0].amount)))}</strong></button>
     {/if}
     </div>
-    <section class="panel clean-recent"><div class="panel-head"><h2>Recent activity</h2><button class="link" onclick={showAllActivity}>View all <Icon name="next" size={16}/></button></div>{@render activity(tx.slice(0,5))}</section>
+    <section class="panel clean-recent"><div class="panel-head"><h2>Recent activity</h2><button class="link" onclick={showAllActivity}>View all <Icon name="next" size={16}/></button></div>{@render activity(tx.slice(0,5),hiddenAmounts.Overview)}</section>
     <div class="home-followup">
-    {#if dueReceivables>0n}<button class="receivable-link" onclick={()=>go('Receivables')}><Icon name="receivables"/><span>Receivables <small>Uang yang belum diterima</small></span><strong>{money(exact(dueReceivables))}</strong><span>View</span></button>{/if}
+    {#if dueReceivables>0n}<button class="receivable-link" onclick={()=>go('Receivables')}><Icon name="receivables"/><span>Receivables <small>Uang yang belum diterima</small></span><strong>{homeMoney(exact(dueReceivables))}</strong><span>View</span></button>{/if}
     {#if cash+debt<0n}<p class="notice" role="status">Kas tidak cukup untuk melunasi utang kartu saat ini.</p>
-    {:else if cashFloor>0&&Number(exact(cash+debt))<cashFloor}<p class="notice" role="status">Kas setelah utang kartu berada di bawah batas {whole(cashFloor)}.</p>{/if}
+    {:else if cashFloor>0&&Number(exact(cash+debt))<cashFloor}<p class="notice" role="status">Kas setelah utang kartu berada di bawah batas {hiddenAmounts.Overview?amountMask:whole(cashFloor)}.</p>{/if}
     {#if nextBills.length>(urgent.length?0:1)}
      <section class="panel next-bills"><div class="panel-head"><h2>Upcoming charges</h2><button class="link" onclick={()=>go('Forecast')}>Forecast →</button></div>
-      {#each nextBills.slice(urgent.length?0:1) as item}<div class="bill-row"><b>{item.title}</b><span>{dateText(item.day)}</span><strong>{money(exact(-amount(item.amount)))}</strong></div>{/each}
+      {#each nextBills.slice(urgent.length?0:1) as item}<div class="bill-row"><b>{item.title}</b><span>{dateText(item.day)}</span><strong>{homeMoney(exact(-amount(item.amount)))}</strong></div>{/each}
      </section>
     {/if}
     {#if state.budgets.some((b:any)=>!pinned.includes(b))}
      <section class="panel inset"><div class="panel-head"><h2>Other budgets</h2><button class="link" onclick={()=>go('Monthly Budget')}>View budget <Icon name="next" size={16}/></button></div>
-      {#each state.budgets.filter((b:any)=>!pinned.includes(b)) as b}{@render budgetRow(b,false)}{/each}
+      {#each state.budgets.filter((b:any)=>!pinned.includes(b)) as b}{@render budgetRow(b,false,hiddenAmounts.Overview)}{/each}
      </section>
     {/if}
     </div></div>
@@ -867,14 +890,14 @@
            <span class="account-name"><strong>{a.name}</strong><small>{a.kind==='arisan'?'Savings Circle':a.kind==='investment'?'Cost basis':a.kind==='credit'?'Outstanding':label(a.kind)}{a.archived?' · Archived':''}</small>
             {#if checkable(a)}
              {#await latestCheck(a.id,state) then o}
-              {#if o}<small class={{risk:o.status!=="reconciled"}}>{o.status==='reconciled'?'Matched':o.status==='review'?'Needs review':label(o.status)} · {o.day}{o.variance==null?' · Unknown':+o.variance?' · '+(o.measure==='units'?o.variance+' units':money(o.variance)):''}</small>{/if}
+              {#if o}<small class={{risk:o.status!=="reconciled"}}>{o.status==='reconciled'?'Matched':o.status==='review'?'Needs review':label(o.status)} · {o.day}{o.variance==null?' · Unknown':+o.variance?' · '+(o.measure==='units'?o.variance+' units':accountMoney(o.variance)):''}</small>{/if}
              {:catch}<small class="risk">Check unavailable</small>{/await}
             {/if}
            </span>
-           <b>{money(a.kind==='credit'?exact(-amount(a.balance)):a.balance)}</b>
+           <b>{accountMoney(a.kind==='credit'?exact(-amount(a.balance)):a.balance)}</b>
           </button>
           {@render editAction('Account',a)}
-          {#if a.credit_limit||a.due_day}<small class="card-info">{a.credit_limit?'Available '+money(exact(amount(a.credit_limit)+amount(a.balance))):''}{a.due_day?' · Due day '+a.due_day:''}</small>{/if}
+          {#if a.credit_limit||a.due_day}<small class="card-info">{a.credit_limit?'Available '+accountMoney(exact(amount(a.credit_limit)+amount(a.balance))):''}{a.due_day?' · Due day '+a.due_day:''}</small>{/if}
          </div>
         {/each}
        {/if}
@@ -883,15 +906,15 @@
      </section>
      <div class="account-aside">
       <section class="balance-strip">
-       <span>Cash after card debt</span><strong>{money(exact(cash+debt))}</strong><small>As of {dateText(state.today)}</small>
-       <dl><div><dt>Current cash</dt><dd>{money(exact(cash))}</dd></div><div><dt>Card debt</dt><dd>{money(exact(-debt))}</dd></div></dl>
+       <span>Cash after card debt</span><strong>{accountMoney(exact(cash+debt))}</strong><small>As of {dateText(state.today)}</small>
+       <dl><div><dt>Current cash</dt><dd>{accountMoney(exact(cash))}</dd></div><div><dt>Card debt</dt><dd>{accountMoney(exact(-debt))}</dd></div></dl>
       </section>
       {#if state.cardStatements?.length}
        <section class="panel statements"><h2>Credit card statements</h2>
         {#each state.cardStatements as card}
          <h3>{state.accounts.find((a:any)=>a.id===card.account)?.name}</h3><p class="sub">{card.verified?'Verified':'Provisional'} · {dateText(card.as_of)}</p>
-         <dl class="positions"><div><dt>Due {dateText(card.statement_due)}</dt><dd>{money(card.statement_left)}</dd></div>
-         <div><dt>Unbilled</dt><dd>{money(card.unbilled)}</dd></div></dl><p class="sub">Estimated due {dateText(card.unbilled_due)}</p>
+         <dl class="positions"><div><dt>Due {dateText(card.statement_due)}</dt><dd>{accountMoney(card.statement_left)}</dd></div>
+         <div><dt>Unbilled</dt><dd>{accountMoney(card.unbilled)}</dd></div></dl><p class="sub">Estimated due {dateText(card.unbilled_due)}</p>
         {/each}
        </section>
       {/if}
@@ -902,7 +925,7 @@
      </div>
     </div>
    {:else if ['Wealth','Savings Goals','Savings Circle'].includes(page)}
-    <Wealth {state} {page} {open} {go} {api} {load} {money} {notify}/>
+    <Wealth {state} {page} {open} {go} {api} {load} money={page==='Wealth'?wealthMoney:money} amountsHidden={page==='Wealth'&&hiddenAmounts.Wealth} showAmounts={()=>toggleAmounts('Wealth')} {notify}/>
    {:else if page==='Monthly Budget'}
     <div class="budget-layout">
      <section class="panel routine-categories">
@@ -1066,20 +1089,20 @@
 {#snippet reportLoading(message:string)}
  <NataState kind="loading" title={message} message="Menyiapkan laporan keuanganmu." full/>
 {/snippet}
-{#snippet budgetRow(b:any,compactRow:boolean)}
+{#snippet budgetRow(b:any,compactRow:boolean,hidden=false)}
  <button class={["budget-row",{"compact-budget":compactRow}]} onclick={()=>drillCategory(b.category)}>
   <span class="identity-icon"><Icon name={categoryGlyph(b.category,state)} size={21}/></span>
   <span class="budget-row-content">
-   <span class="budget-row-top"><strong>{b.name}</strong><b><span>{compactRow?whole(b.spent):money(b.spent)}</span> / <span>{compactRow?whole(b.amount):money(b.amount)}</span></b></span>
+   <span class="budget-row-top"><strong>{b.name}</strong><b><span>{hidden?amountMask:compactRow?whole(b.spent):money(b.spent)}</span> / <span>{hidden?amountMask:compactRow?whole(b.amount):money(b.amount)}</span></b></span>
    <small class={['budget-status',budgetTone(b,state)]}>{budgetStatus(b,state)}
-    {#if budgetStatus(b,state)==='Overspent'} · {money(exact(amount(b.spent)-amount(b.amount)))} over budget
-    {:else if b.mode==='daily'&&budgetStatus(b,state)==='Over pace'} · {money(exact(amount(b.spent)-amount(b.accrued)))} over
-    {:else if b.mode==='daily'} · {money(b.safe)} available
+    {#if budgetStatus(b,state)==='Overspent'} · {displayMoney(exact(amount(b.spent)-amount(b.amount)),hidden)} over budget
+    {:else if b.mode==='daily'&&budgetStatus(b,state)==='Over pace'} · {displayMoney(exact(amount(b.spent)-amount(b.accrued)),hidden)} over
+    {:else if b.mode==='daily'} · {displayMoney(b.safe,hidden)} available
     {:else if b.due_date} · {b.due_date}{/if}</small>
-   <span class="budget-meter">
+   {#if !hidden}<span class="budget-meter">
     <progress class={budgetTone(b,state)} max="100" value={pct(b.spent,b.amount)} aria-label={b.name+' budget used'} aria-valuetext={money(b.spent)+' spent of '+money(b.amount)+(b.mode==='daily'?', planned allowance '+money(b.accrued):'')}></progress>
     {#if b.mode==='daily'&&amount(b.amount)>0n}<i style:left={pct(b.accrued,b.amount)+'%'} title={'Planned allowance '+money(b.accrued)}></i>{/if}
-   </span>
+   </span>{/if}
   </span>
  </button>
  {#if page==='Monthly Budget'&&state.categories.some(c=>c.id==='FDLY'&&c.budget_pool===b.category)}
@@ -1126,12 +1149,12 @@
       </div>
      </section>
 {/snippet}
-{#snippet activity(items:any[])}
+{#snippet activity(items:any[],hidden=false)}
  {#each items as t}
   {@const row=journalRow(t,state)}
   <div class="activity activity-preview"><span class="ledger-symbol" data-symbol={row.icon}><Icon name={row.icon} size={20}/></span>
-   <div class="transname"><b>{row.title}</b><small>{dateText(t.day)} · {row.category}{['split','receipt'].includes(t.details?.action)?' · '+money(t.details.recoverable)+' recoverable':''}</small></div>
-   <b class={row.inflow?'inflow':''}>{row.display}</b>
+   <div class="transname"><b>{row.title}</b><small>{dateText(t.day)} · {row.category}{['split','receipt'].includes(t.details?.action)?' · '+displayMoney(t.details.recoverable,hidden)+' recoverable':''}</small></div>
+   <b class={row.inflow?'inflow':''}>{hidden?amountMask:row.display}</b>
   </div>
  {:else} {#if activityLoading}<NataState kind="loading" title="Loading activity…"/>
   {:else if activityError}<NataState kind="error" message={activityError} label="Retry transactions" action={()=>list()}/>
@@ -1140,10 +1163,10 @@
 <dialog bind:this={accountSheet} class="entry-dialog account-sheet" aria-label="Account details" oncancel={event=>{event.preventDefault();closeAccount()}}>
  {#if selectedAccount}
   {#each state.accounts.filter(a=>a.id===selectedAccount) as a (a.id)}
-   <div class="editor-header"><h2 tabindex="-1">{a.name}</h2><button aria-label="Close" class="close" onclick={closeAccount}><Icon name="close"/></button></div>
-   <div class="cash-line">{a.kind==='investment'?'Cost basis':'Book balance'} · <b>{money(a.balance)}</b></div>
+   <div class="editor-header"><h2 tabindex="-1">{a.name}</h2><AmountVisibility hidden={hiddenAmounts.Accounts} toggle={()=>toggleAmounts('Accounts')}/><button aria-label="Close" class="close" onclick={closeAccount}><Icon name="close"/></button></div>
+   <div class="cash-line">{a.kind==='investment'?'Cost basis':'Book balance'} · <b>{accountMoney(a.balance)}</b></div>
    <button class="link reveal" onclick={()=>{closeAccount();showHistory('account',a.id)}}>View transactions</button>
-   {#if checkable(a)}<Reconcile {a} data={state} {api} {money} {load} {notify}/>{/if}
+   {#if checkable(a)}<Reconcile {a} data={state} {api} money={accountMoney} amountsHidden={hiddenAmounts.Accounts} {load} {notify}/>{/if}
   {/each}
  {/if}
 </dialog>
@@ -1171,7 +1194,10 @@
  <form class="modal" onsubmit={save}>
   <div class="editor-header"><button aria-label="Close" class="close" type="button" onclick={()=>closeEditor()} disabled={saving}><Icon name="close" size={21}/></button>
   <h2 tabindex="-1">{form==='Transaction'?(editing?'Edit transaction':'Quick entry'):form==='Receivable'?receivableTitles[entry.action]??'Receivable':form==='Category'?(editing?'Edit category':'Add category'):form}</h2></div>
-  {#if form==='Transaction'}
+  {#if maskedAccountEdit}
+   <p class="sub">Tampilkan nominal untuk melihat dan mengubah nilai yang sudah tersimpan.</p>
+   <button type="button" class="quiet" onclick={()=>toggleAmounts(amountScope!)}>Show amounts</button>
+  {:else if form==='Transaction'}
    <Choice label="Type" bind:value={entry.kind} options={kinds.map(k=>option(k,label(k)))}/>
    {#if placement==='drawer'&&both.includes(entry.kind)}<button type="button" class="quiet" onclick={moveToPage}>Open full editor</button>{/if}
    <PeriodPicker label="Date" today={state.today} bind:value={entry.date} required/>
@@ -1289,11 +1315,12 @@
   {/if}
   {#if formError}<NataState kind="error" message={formError}/>{/if}
   {#if form==='Category'}<button class="quiet" type="button" disabled={saving} onclick={()=>closeEditor()}>Cancel</button>{/if}
-  <button class="primary submit" disabled={saving||state.snapshot}>{saving?'Saving…':form==='Transaction'?'Save transaction':'Save'}</button>
+  {#if !maskedAccountEdit}<button class="primary submit" disabled={saving||state.snapshot}>{saving?'Saving…':form==='Transaction'?'Save transaction':'Save'}</button>{/if}
  </form>
 {/snippet}
 
 <style>
+ .amount-title{display:flex;align-items:center;gap:4px;min-width:0}
  .snapshot-bar label{display:flex;align-items:center;gap:8px}
  .snapshot-bar{margin-bottom:12px}
  .snapshot-bar label{font-size:13px;font-weight:600;color:var(--ink)}

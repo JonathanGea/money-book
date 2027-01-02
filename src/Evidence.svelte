@@ -1,12 +1,12 @@
 <script lang="ts">
  import NataState from './NataState.svelte';
- let {api,subject,money,kind='holding'}:Record<string,any>=$props();
+ let {api,subject,money,amountsHidden=false,kind='holding'}:Record<string,any>=$props();
  let retry=$state(0);
  let expanded=$state(false);
  const history:any=$derived(expanded&&api('wealth/history/'+encodeURIComponent(subject)+'?v='+retry));
  const fields=['bank','principal','opened','maturity','annual_rate','interest_tax','term_year_fraction','rollover','payout','capitalization_periods','early','penalty_rate','forfeit_interest','payout_right','payout_due','incurred_total','recovery_quote','opening_paid','opening_received','mode','basePrice','baseDate','growthRate','priority','contribution','method','verified','value','units','unit_price','net_quote','exit_cost','available_on'];
  const rupiah=['principal','payout_right','incurred_total','recovery_quote','opening_paid','opening_received','basePrice','contribution','value','net_quote','exit_cost'];
- const show=(k:string,v:any)=>v==null?'Unknown':typeof v==='boolean'?(v?'Yes':'No'):rupiah.includes(k)?money(v):String(v).replaceAll('_',' ');
+ const show=(k:string,v:any)=>v==null?'Unknown':typeof v==='boolean'?(v?'Yes':'No'):(rupiah.includes(k)||k==='unit_price'&&amountsHidden)?money(v):String(v).replaceAll('_',' ');
 </script>
 <div class="phase"><details bind:open={expanded}><summary>{kind==='goal'?'Plan history':kind==='circle'?'Terms history':'Valuation & contract history'}</summary>
  {#if expanded}{#await history}<NataState kind="loading" title="Loading versions…"/>{:then h}

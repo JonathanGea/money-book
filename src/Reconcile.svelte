@@ -1,7 +1,7 @@
 <script lang="ts">
  import NataState from './NataState.svelte';
  import {untrack} from 'svelte';
- let {a,data,api,money,load,notify}:Record<string,any>=$props();
+ let {a,data,api,money,amountsHidden=false,load,notify}:Record<string,any>=$props();
  let expanded=$state(false),busy=$state(false),error=$state(''),rev=$state(0);
  const measures=$derived(a.kind==='credit'?['outstanding','statement','available']:a.kind==='investment'?['market_value','units']:['posted','available']);
  const report:any=$derived(expanded&&api('reconciliation/'+encodeURIComponent(a.id)+'?v='+rev));
@@ -89,6 +89,8 @@
  </details>
  {#if a.kind!=='investment'}
  <details><summary>Verified correction</summary>
+  {#if amountsHidden}<p>Tampilkan nominal di bagian atas detail akun untuk meneruskan koreksi.</p>
+  {:else}
   <p>Investasi, settlement, arisan, split, piutang dan belanja tujuan perlu alur khusus. Selisih saja bukan bukti.</p>
   <form onsubmit={e=>{e.preventDefault();save(true)}}>
    <label>Action<select bind:value={action} onchange={resetCorrection}><option value="record">Record missing entry</option><option value="revise">Revise</option><option value="reverse">Reverse ordinary entry</option>{#if ['bank','cash','wallet'].includes(a.kind)}<option value="managed">Reverse goal cash transfer</option>{/if}</select></label>
@@ -117,6 +119,7 @@
    <button class="primary" disabled={busy||!confirmed||(action!=='record'&&!journal)}>{managed?'Reverse goal transfer':action==='reverse'?'Post reversal':action==='revise'?'Save revision':'Post correction'}</button>
    {#if managed}<button type="button" class="quiet" disabled={busy} onclick={()=>{resetCorrection();action='record'}}>Cancel reversal</button>{/if}
   </form>
+  {/if}
  </details>{/if}
  {#if error}<p role="alert">{error}</p>{#if managed}<p>Periksa alokasi, mutasi berikutnya dan tautan Forecast. Jika ada pengembalian baru yang terbukti, catat melalui Savings Goals.</p>{/if}{/if}
  {#each r.corrections as c}<p>{stamp(c.recordedAt)} · {c.action} #{c.journal}  {c.originalJournal?'· Original #'+c.originalJournal:''} · {c.reason} · {c.evidence}</p>{/each}

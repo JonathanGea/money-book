@@ -7,7 +7,7 @@
  import LineChart from './LineChart.svelte';
  import WealthEditor from './WealthEditor.svelte';
  import {accountIcon} from './icon-catalog';
- let {state:data,page,open,go,api,load,money,notify}:Record<string,any>=$props();
+ let {state:data,page,open,go,api,load,money,amountsHidden=false,showAmounts,notify}:Record<string,any>=$props();
  let draft=$state<any>(null);
  let version=$state(0);
  const report=$derived(page==='Savings Goals'&&planReport(api,data,version));
@@ -15,7 +15,7 @@
  const portfolio=$derived(w.portfolio);
  const emergency=$derived(w.emergency);
  const fmt=(v:any)=>v==null?'Unknown':money(v);
- const signed=(v:any)=>v==null?'Unknown':(Number(v)>0?'+':'')+money(v);
+ const signed=(v:any)=>v==null?'Unknown':(amountsHidden?'':Number(v)>0?'+':'')+money(v);
  const pct=(v:any)=>v==null?'Unknown':Number(v).toLocaleString('en',{maximumFractionDigits:1})+'%';
  const quantity=(v:any)=>v==null?'Unknown':String(v).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
  const status=(v:string)=>v.replaceAll('_',' ');
@@ -98,7 +98,7 @@
       </div>
      {:else}<p>Atur instrumen dan satuan sebelum mencatat transaksi terkelola. Untuk saldo lama, masukkan unit terverifikasi saat menilai aset.</p>{/if}
      {@render rows([['Instrument',h.instrument],[h.quantityMode==='units'?'Units':'Stake fraction',quantity(h.quantity)],
-      ['Observed unit price (Rp)',quantity(h.unitPrice)],['Average cost',fmt(h.averageCost)],['Remaining basis',fmt(h.remainingBasis)],['Last observation',fmt(h.latestObservation)],
+      ['Observed unit price (Rp)',amountsHidden?fmt(h.unitPrice):quantity(h.unitPrice)],['Average cost',fmt(h.averageCost)],['Remaining basis',fmt(h.remainingBasis)],['Last observation',fmt(h.latestObservation)],
       ['Valuation method',h.valuationMethod],['Unrealized P&L',signed(h.unrealized)+' · '+pct(h.unrealizedPct)],['Disposed basis',fmt(h.disposedBasis)],['Realized P&L',signed(h.realized)+' · '+pct(h.realizedPct)],
       ['Net dividends',fmt(h.netDividend)],['Net interest',fmt(h.netInterest)],['Included fees & taxes',fmt(h.feesAndTaxes)+(h.tradeCostsIncomplete?' · Partial':'')],
       ['Estimated net proceeds',fmt(h.estimatedNet)],['Liquidity',status(h.liquidity)],['Available on',h.availableOn],
@@ -115,9 +115,9 @@
      <h3>Purpose</h3>
      {@render slices(w.allocations.filter(a=>a.account===h.account),false)}
      <button class="link" onclick={()=>go('Savings Goals')}>Manage allocations →</button>
-     <Evidence {api} {money} subject={h.account}/>
+     <Evidence {api} {money} {amountsHidden} subject={h.account}/>
      <h3>Valuation history</h3>
-     {#if points.length>1}
+     {#if !amountsHidden&&points.length>1}
       {#key JSON.stringify(points)}
        <LineChart title="Verified valuations" lines={[{label:'Value',color:'var(--brand)',values:points}]} start={0} end={points.length-1} labels={[{x:0,label:points[0].day},{x:points.length-1,label:points.at(-1).day}]} pointLabel={i=>points[i].day}/>
       {/key}
@@ -210,7 +210,7 @@
   </div>
  {/if}
 </div>
-{#if draft}<WealthEditor state={data} {draft} close={()=>draft=null} {submit}/>{/if}
+{#if draft}<WealthEditor state={data} {draft} {amountsHidden} {showAmounts} close={()=>draft=null} {submit}/>{/if}
 <style>
  .wealth-core{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
  nav,.actions,header,.slice,.history,summary,dl div{display:flex;align-items:center;gap:10px}

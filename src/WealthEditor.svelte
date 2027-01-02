@@ -2,7 +2,7 @@
  import NataState from './NataState.svelte';
  import {onMount} from 'svelte';
  import Icon from './Icon.svelte';
- let {state:data, draft:initial, close, submit}:{state:any,draft:any,close:()=>void,submit:(payload:any)=>Promise<void>}=$props();
+ let {state:data, draft:initial, amountsHidden=false, showAmounts, close, submit}:{state:any,draft:any,amountsHidden?:boolean,showAmounts:()=>void,close:()=>void,submit:(payload:any)=>Promise<void>}=$props();
  let draft=$state<any>({...initial});
  let dialog:HTMLDialogElement;
  let busy=$state(false),error=$state('');
@@ -13,6 +13,7 @@
   circle_terms:'Circle terms',circle_payout:'Record payout',circle_contribute:'Record contribution',circle_write_off:'Write off claim'
  };
  const action=$derived(draft.action);
+ const maskedEdit=$derived(amountsHidden&&(initial.value!=null||initial.principal!=null));
  const ref=crypto.randomUUID();
  const cash=$derived(data.accounts.filter(a=>!a.archived&&['bank','cash','wallet'].includes(a.kind)));
  const assets=$derived([...cash,...data.accounts.filter(a=>!a.archived&&a.kind==='investment')]);
@@ -37,7 +38,7 @@
  });
  async function save(event:SubmitEvent){
   event.preventDefault();
-  if(busy)return;
+  if(busy||maskedEdit)return;
   busy=true;
   error='';
   try{
@@ -84,6 +85,10 @@
 <dialog bind:this={dialog} class="wealth-sheet" aria-labelledby="wealth-title" oncancel={e=>{e.preventDefault();if(!busy)close()}}>
  <form onsubmit={save}>
   <header><h2 id="wealth-title" tabindex="-1">{titles[action]}</h2><button class="quiet" type="button" aria-label="Close editor" disabled={busy} onclick={close}><Icon name="close" size={18}/></button></header>
+  {#if maskedEdit}
+   <p>Tampilkan nominal untuk melihat dan mengubah nilai yang sudah tersimpan.</p>
+   <button class="quiet" type="button" onclick={showAmounts}>Show amounts</button>
+  {:else}
   {#if holding && action!=='allocation' && action!=='goal_cash'}<strong>{holding.name}</strong>{/if}
   {#if action==='instrument'}
    {@render select('instrument','Instrument',['share','fund','gold','crypto','deposit','bond','broker','custom'])}
@@ -168,6 +173,7 @@
   {#if ['sell','settlement_schedule'].includes(action)}{@render field('expected_on','Expected settlement','date')}{/if}
   {#if action==='circle_write_off'}<label class="check"><input type="checkbox" required/> Confirm permanent write-off</label>{/if}
   <footer>{#if error}<NataState kind="error" message={error}/>{/if}<button class="primary" disabled={busy}>{busy?'Saving…':'Save'}</button></footer>
+  {/if}
  </form>
 </dialog>
 <style>
